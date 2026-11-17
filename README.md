@@ -1,9 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/nook-logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="public/nook-logo-light.svg">
-    <img alt="nook logo" src="public/nook-logo-light.svg" width="230" />
-  </picture>
+  <img src="public/nook-logo-light.svg#gh-light-mode-only" alt="nook logo" width="230" />
+  <img src="public/nook-logo-dark.svg#gh-dark-mode-only" alt="nook logo" width="230" />
 </p>
 
 <p align="center">
