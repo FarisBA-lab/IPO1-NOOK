@@ -1,12 +1,22 @@
-# nook
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/nook-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="public/nook-logo-light.svg">
+    <img alt="nook logo" src="public/nook-logo-light.svg" width="230" />
+  </picture>
+</p>
 
-Prototipo móvil de temporizador de estudio y control ambiental periférico desarrollado para la asignatura de **Interacción Persona-Ordenador I** en la Escuela Superior de Ingeniería Informática de Albacete (ESIIAB) - Universidad de Castilla-La Mancha (Curso 2026-2027).
+<p align="center">
+  Prototipo movil de temporizador de estudio y control ambiental periferico desarrollado para la asignatura de <strong>Interaccion Persona-Ordenador I</strong> en la Escuela Superior de Ingenieria Informatica de Albacete (ESIIAB) - Universidad de Castilla-La Mancha (Curso 2026-2027).
+</p>
 
-![React](https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite&logoColor=white)
-![WCAG](https://img.shields.io/badge/WCAG_2.2-AAA_Contrast-2E6B5E)
-![License](https://img.shields.io/badge/License-MIT-lightgrey)
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite&logoColor=white" alt="Vite 6" />
+  <img src="https://img.shields.io/badge/WCAG_2.2-AAA_Contrast-2E6B5E" alt="WCAG 2.2 AAA" />
+  <img src="https://img.shields.io/badge/License-MIT-lightgrey" alt="Licencia MIT" />
+</p>
 
 ---
 
