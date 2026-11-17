@@ -1,0 +1,576 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  /* Theme tokens - Light Mode default */
+  --bg-main: #EFECE6;
+  --bg-screen: #EFECE6;
+  --surface-card: #FAF9F5;
+  --surface-secondary: #E4EFEA;
+  --text-primary: #1E242B;
+  --text-secondary: #525C65;
+  --accent-primary: #2E6B5E;
+  --accent-secondary: #4A6B82;
+  --alert-warning: #D9822B;
+  --error-destructive: #C94A4A;
+  
+  --shadow-ambient: 0 8px 24px rgba(30, 36, 43, 0.06);
+  --shadow-elevated: 0 12px 32px rgba(30, 36, 43, 0.08);
+  --glass-blur: none;
+  --card-border: 1px solid rgba(30, 36, 43, 0.03);
+  
+  /* Geometry tokens */
+  --phone-width: 402px;
+  --phone-height: 874px;
+  --margin-lateral: 24px;
+  --width-container: 354px;
+  --width-half: 171px;
+  --gap-grid: 12px;
+  --radius-card: 24px;
+  --radius-pill: 12px;
+  --radius-toggle: 15px;
+}
+
+[data-theme='dark'] {
+  --bg-main: #121816;
+  --bg-screen: #121816;
+  --surface-card: #1C2623;
+  --surface-secondary: #23332E;
+  --text-primary: #E6E4DD;
+  --text-secondary: #8FA39A;
+  --accent-primary: #68B0A0;
+  --accent-secondary: #84A9C4;
+  --alert-warning: #F0A85D;
+  --error-destructive: #E57373;
+  
+  --shadow-ambient: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --glass-blur: none;
+  --card-border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* 3. Cristal Nórdico (Glassmorphism Frosted Claro) */
+[data-theme='glass-light'] {
+  --bg-main: #E6EFEA;
+  --bg-screen: linear-gradient(155deg, #E6EFEA 0%, #DDEBE6 45%, #D7E3EC 100%);
+  --surface-card: rgba(255, 255, 255, 0.72);
+  --surface-secondary: rgba(228, 239, 234, 0.75);
+  --text-primary: #172421;
+  --text-secondary: #485751;
+  --accent-primary: #226456;
+  --accent-secondary: #39637D;
+  --alert-warning: #D9822B;
+  --error-destructive: #C94A4A;
+  
+  --shadow-ambient: 0 12px 32px rgba(34, 100, 86, 0.10);
+  --shadow-elevated: 0 16px 40px rgba(34, 100, 86, 0.14);
+  --glass-blur: blur(18px);
+  --card-border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+/* 4. Cristal Ahumado (Glassmorphism Oscuro / Cyber-Calm) */
+[data-theme='glass-dark'] {
+  --bg-main: #0E1815;
+  --bg-screen: linear-gradient(160deg, #0A1210 0%, #0E1815 50%, #091316 100%);
+  --surface-card: rgba(26, 40, 36, 0.68);
+  --surface-secondary: rgba(35, 54, 48, 0.72);
+  --text-primary: #EEF4F1;
+  --text-secondary: #97ADA3;
+  --accent-primary: #5BC3AB;
+  --accent-secondary: #76A8CA;
+  --alert-warning: #F2AC63;
+  --error-destructive: #F07E7E;
+  
+  --shadow-ambient: 0 14px 36px rgba(0, 0, 0, 0.50);
+  --shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.65);
+  --glass-blur: blur(20px);
+  --card-border: 1px solid rgba(104, 176, 160, 0.24);
+}
+
+/* 5. Otoño Ebanistería (Warm Wood & Vintage Library) */
+[data-theme='forest-wood'] {
+  --bg-main: #EFE8DE;
+  --bg-screen: #EFE8DE;
+  --surface-card: #FAF6EF;
+  --surface-secondary: #E9DECF;
+  --text-primary: #2C2117;
+  --text-secondary: #6B5746;
+  --accent-primary: #8C532B;
+  --accent-secondary: #667657;
+  --alert-warning: #C97228;
+  --error-destructive: #B84747;
+  
+  --shadow-ambient: 0 8px 24px rgba(44, 33, 23, 0.08);
+  --shadow-elevated: 0 12px 32px rgba(44, 33, 23, 0.12);
+  --glass-blur: none;
+  --card-border: 1px solid rgba(140, 83, 43, 0.09);
+}
+
+/* 6. Niebla Nórdica (Sensory Lavender & Mist) */
+[data-theme='nordic-mist'] {
+  --bg-main: #EAEBF2;
+  --bg-screen: #EAEBF2;
+  --surface-card: #F6F7FC;
+  --surface-secondary: #DFE2EF;
+  --text-primary: #1F2338;
+  --text-secondary: #565D7C;
+  --accent-primary: #4C598C;
+  --accent-secondary: #487A8C;
+  --alert-warning: #D68638;
+  --error-destructive: #C44E4E;
+  
+  --shadow-ambient: 0 8px 24px rgba(31, 35, 56, 0.07);
+  --shadow-elevated: 0 12px 32px rgba(31, 35, 56, 0.10);
+  --glass-blur: none;
+  --card-border: 1px solid rgba(76, 89, 140, 0.08);
+}
+
+/* 7. Sepia E-Ink (Solaris Minimal / Cero Fatiga) */
+[data-theme='sepia'] {
+  --bg-main: #F4EFE6;
+  --bg-screen: #F4EFE6;
+  --surface-card: #FDFBFA;
+  --surface-secondary: #E8DFD0;
+  --text-primary: #231F1D;
+  --text-secondary: #5F564F;
+  --accent-primary: #944D25;
+  --accent-secondary: #4F6456;
+  --alert-warning: #C47B27;
+  --error-destructive: #A84343;
+  
+  --shadow-ambient: 0 6px 20px rgba(35, 31, 29, 0.05);
+  --shadow-elevated: 0 10px 28px rgba(35, 31, 29, 0.08);
+  --glass-blur: none;
+  --card-border: 1px solid rgba(35, 31, 29, 0.06);
+}
+
+/* 5b. Nogal Nocturno (Roble Oscuro & Biblioteca Ebanistería Dark) */
+[data-theme='wood-dark'] {
+  --bg-main: #18130E;
+  --bg-screen: #18130E;
+  --surface-card: #231C16;
+  --surface-secondary: #2E251E;
+  --text-primary: #F2E8DC;
+  --text-secondary: #A89582;
+  --accent-primary: #D48C48;
+  --accent-secondary: #A08269;
+  --alert-warning: #E29141;
+  --error-destructive: #E26363;
+  
+  --shadow-ambient: 0 10px 28px rgba(18, 12, 8, 0.48);
+  --shadow-elevated: 0 16px 40px rgba(18, 12, 8, 0.58);
+  --glass-blur: none;
+  --card-border: 1px solid rgba(212, 140, 72, 0.12);
+}
+
+/* 6b. Tormenta Nórdica (Niebla Oscura & Pizarra Escandinava Dark) */
+[data-theme='mist-dark'] {
+  --bg-main: #111420;
+  --bg-screen: #111420;
+  --surface-card: #1A1F30;
+  --surface-secondary: #232B42;
+  --text-primary: #E6E8F5;
+  --text-secondary: #8E96B8;
+  --accent-primary: #7C8BCE;
+  --accent-secondary: #6398AB;
+  --alert-warning: #EAA055;
+  --error-destructive: #E56E6E;
+  
+  --shadow-ambient: 0 10px 28px rgba(10, 12, 22, 0.48);
+  --shadow-elevated: 0 16px 40px rgba(10, 12, 22, 0.58);
+  --glass-blur: none;
+  --card-border: 1px solid rgba(124, 139, 206, 0.14);
+}
+
+/* 7b. Sepia Nocturno (E-Ink Nocturno & Cero Fatiga Dark) */
+[data-theme='sepia-dark'] {
+  --bg-main: #171412;
+  --bg-screen: #171412;
+  --surface-card: #231E1B;
+  --surface-secondary: #302A26;
+  --text-primary: #EDE5DC;
+  --text-secondary: #A3968B;
+  --accent-primary: #D47B45;
+  --accent-secondary: #7F8F82;
+  --alert-warning: #D98C36;
+  --error-destructive: #DB5C5C;
+  
+  --shadow-ambient: 0 8px 24px rgba(15, 12, 10, 0.42);
+  --shadow-elevated: 0 14px 36px rgba(15, 12, 10, 0.52);
+  --glass-blur: none;
+  --card-border: 1px solid rgba(212, 123, 69, 0.12);
+}
+
+/* Liquid Glass Caustics & Fluid Mesh Orbs (Spatial Depth & Weightlessness) */
+.liquid-glass-caustics {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+[data-theme='glass-light'] .liquid-glass-caustics {
+  display: block;
+  background: 
+    radial-gradient(circle at 18% 20%, rgba(104, 210, 180, 0.42) 0%, rgba(104, 210, 180, 0.04) 45%, transparent 65%),
+    radial-gradient(circle at 82% 38%, rgba(135, 195, 235, 0.40) 0%, rgba(135, 195, 235, 0.04) 50%, transparent 70%),
+    radial-gradient(circle at 35% 72%, rgba(180, 225, 205, 0.35) 0%, rgba(180, 225, 205, 0.04) 45%, transparent 65%),
+    radial-gradient(circle at 85% 85%, rgba(160, 205, 240, 0.32) 0%, transparent 60%);
+  filter: blur(34px);
+  animation: liquidCausticsFloat 16s ease-in-out infinite alternate;
+}
+
+[data-theme='glass-dark'] .liquid-glass-caustics {
+  display: block;
+  background: 
+    radial-gradient(circle at 20% 22%, rgba(82, 186, 162, 0.30) 0%, rgba(82, 186, 162, 0.03) 50%, transparent 65%),
+    radial-gradient(circle at 80% 42%, rgba(55, 115, 155, 0.28) 0%, rgba(55, 115, 155, 0.03) 50%, transparent 70%),
+    radial-gradient(circle at 30% 75%, rgba(45, 140, 120, 0.24) 0%, transparent 60%),
+    radial-gradient(circle at 85% 88%, rgba(70, 140, 180, 0.20) 0%, transparent 60%);
+  filter: blur(38px);
+  animation: liquidCausticsFloat 18s ease-in-out infinite alternate;
+}
+
+@keyframes liquidCausticsFloat {
+  0% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.08) translateY(-14px) rotate(1deg); }
+  100% { transform: scale(0.96) translateY(10px) rotate(-1deg); }
+}
+
+/* Authentic Liquid Glass Styling (Curved Specular Sheen & Caustic Refraction) */
+[data-theme='glass-light'] [style*="var(--surface-card)"] {
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 55%, rgba(255, 255, 255, 0.64) 100%) !important;
+  backdrop-filter: blur(24px) saturate(200%) contrast(102%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%) contrast(102%);
+  border: 1px solid rgba(255, 255, 255, 0.90) !important;
+  box-shadow: 
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.25),
+    0 12px 36px -4px rgba(34, 100, 86, 0.12),
+    0 4px 14px 0 rgba(0, 0, 0, 0.03) !important;
+}
+
+[data-theme='glass-light'] [style*="var(--surface-secondary)"] {
+  background: linear-gradient(135deg, rgba(228, 242, 236, 0.72) 0%, rgba(215, 235, 228, 0.52) 100%) !important;
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.85),
+    0 4px 16px rgba(34, 100, 86, 0.06) !important;
+}
+
+[data-theme='glass-dark'] [style*="var(--surface-card)"] {
+  background: linear-gradient(145deg, rgba(28, 44, 39, 0.76) 0%, rgba(18, 30, 26, 0.52) 55%, rgba(24, 38, 34, 0.70) 100%) !important;
+  backdrop-filter: blur(26px) saturate(210%) contrast(104%);
+  -webkit-backdrop-filter: blur(26px) saturate(210%) contrast(104%);
+  border: 1px solid rgba(104, 176, 160, 0.30) !important;
+  box-shadow: 
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 1px 0 rgba(82, 186, 162, 0.18),
+    0 16px 42px -4px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(82, 186, 162, 0.08) !important;
+}
+
+[data-theme='glass-dark'] [style*="var(--surface-secondary)"] {
+  background: linear-gradient(135deg, rgba(32, 52, 46, 0.72) 0%, rgba(24, 40, 35, 0.52) 100%) !important;
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(104, 176, 160, 0.20) !important;
+  box-shadow: 
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.16),
+    0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Subtle glass specular highlight on solid accent action buttons */
+[data-theme^='glass'] button.btn-glass-accent {
+  box-shadow: 
+    inset 0 1.2px 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.15),
+    0 6px 20px rgba(34, 100, 86, 0.28) !important;
+}
+
+/* Ghost buttons (like Ayuda física) must never have background, borders, or shadows */
+.btn-help-ghost,
+button.btn-help-ghost {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ==========================================================================
+   Modal Backdrop with Deep Optical Bokeh Blur (All Themes & Glass Optimization)
+   ========================================================================== */
+.modal-backdrop-full,
+div[style*="blur(4px)"] {
+  top: -44px !important;
+  bottom: -30px !important;
+  left: 0 !important;
+  right: 0 !important;
+  background-color: rgba(14, 22, 19, 0.48) !important;
+  backdrop-filter: blur(24px) saturate(180%) contrast(92%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) contrast(92%) !important;
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+[data-theme='dark'] .modal-backdrop-full,
+[data-theme='dark'] div[style*="blur(4px)"] {
+  background-color: rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
+}
+
+[data-theme='glass-light'] .modal-backdrop-full,
+[data-theme='glass-light'] div[style*="blur(4px)"] {
+  background-color: rgba(18, 34, 29, 0.38) !important;
+  backdrop-filter: blur(28px) saturate(210%) contrast(90%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(210%) contrast(90%) !important;
+}
+
+[data-theme='glass-dark'] .modal-backdrop-full,
+[data-theme='glass-dark'] div[style*="blur(4px)"] {
+  background-color: rgba(5, 12, 10, 0.68) !important;
+  backdrop-filter: blur(30px) saturate(210%) contrast(95%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(210%) contrast(95%) !important;
+}
+
+[data-theme='forest-wood'] .modal-backdrop-full,
+[data-theme='forest-wood'] div[style*="blur(4px)"] {
+  background-color: rgba(35, 24, 15, 0.50) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+}
+
+[data-theme='wood-dark'] .modal-backdrop-full,
+[data-theme='wood-dark'] div[style*="blur(4px)"] {
+  background-color: rgba(22, 16, 12, 0.72) !important;
+  backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
+}
+
+[data-theme='nordic-mist'] .modal-backdrop-full,
+[data-theme='nordic-mist'] div[style*="blur(4px)"] {
+  background-color: rgba(25, 28, 44, 0.48) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+}
+
+[data-theme='mist-dark'] .modal-backdrop-full,
+[data-theme='mist-dark'] div[style*="blur(4px)"] {
+  background-color: rgba(14, 17, 30, 0.74) !important;
+  backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
+}
+
+[data-theme='sepia'] .modal-backdrop-full,
+[data-theme='sepia'] div[style*="blur(4px)"] {
+  background-color: rgba(35, 30, 26, 0.46) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+}
+
+[data-theme='sepia-dark'] .modal-backdrop-full,
+[data-theme='sepia-dark'] div[style*="blur(4px)"] {
+  background-color: rgba(20, 16, 14, 0.72) !important;
+  backdrop-filter: blur(26px) saturate(180%) contrast(95%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) contrast(95%) !important;
+}
+
+/* ==========================================================================
+   Exit / Destructive Session Button - High Contrast & Visibility
+   ========================================================================== */
+.btn-exit-session {
+  background-color: rgba(215, 65, 65, 0.16) !important;
+  color: #C73232 !important;
+  border: 1.5px solid rgba(215, 65, 65, 0.45) !important;
+  box-shadow: 0 2px 10px rgba(215, 65, 65, 0.12) !important;
+}
+
+.btn-exit-session:hover {
+  background-color: rgba(215, 65, 65, 0.22) !important;
+}
+
+[data-theme='dark'] .btn-exit-session,
+[data-theme='wood-dark'] .btn-exit-session,
+[data-theme='mist-dark'] .btn-exit-session,
+[data-theme='sepia-dark'] .btn-exit-session {
+  background-color: rgba(240, 115, 115, 0.18) !important;
+  color: #FF8E8E !important;
+  border: 1.5px solid rgba(240, 115, 115, 0.48) !important;
+  box-shadow: 0 4px 14px rgba(240, 115, 115, 0.16) !important;
+}
+
+/* Glass Light: High-contrast ruby crystal look with specular sheen */
+[data-theme='glass-light'] .btn-exit-session {
+  background: linear-gradient(135deg, rgba(235, 75, 75, 0.24) 0%, rgba(215, 50, 50, 0.16) 100%) !important;
+  color: #B52222 !important;
+  border: 1.5px solid rgba(215, 50, 50, 0.60) !important;
+  backdrop-filter: blur(14px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+  box-shadow: 
+    inset 0 1.2px 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 1px 0 rgba(180, 30, 30, 0.20),
+    0 4px 16px rgba(215, 50, 50, 0.22) !important;
+}
+
+/* Glass Dark: Deep crimson cyber glass with bioluminescent glow */
+[data-theme='glass-dark'] .btn-exit-session {
+  background: linear-gradient(135deg, rgba(245, 95, 95, 0.28) 0%, rgba(200, 60, 60, 0.20) 100%) !important;
+  color: #FFA4A4 !important;
+  border: 1.5px solid rgba(255, 120, 120, 0.55) !important;
+  backdrop-filter: blur(14px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(200%) !important;
+  box-shadow: 
+    inset 0 1.2px 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.30),
+    0 6px 20px rgba(200, 60, 60, 0.32) !important;
+}
+
+/* Liquid Glass Bubble surrounding the running timer (Active in glass aesthetics) */
+.glass-timer-bubble {
+  display: none;
+  position: absolute;
+  width: 242px;
+  height: 242px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transition: all 0.3s ease;
+}
+
+.glass-timer-bubble-alert {
+  width: 184px;
+  height: 184px;
+}
+
+[data-theme='glass-light'] .glass-timer-bubble {
+  display: block;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.35) 45%, rgba(215, 240, 232, 0.62) 100%);
+  backdrop-filter: blur(26px) saturate(210%);
+  -webkit-backdrop-filter: blur(26px) saturate(210%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    inset 0 3px 6px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -4px 8px 0 rgba(255, 255, 255, 0.35),
+    inset 3px 3px 14px 0 rgba(255, 255, 255, 0.75),
+    0 22px 50px -8px rgba(34, 100, 86, 0.18),
+    0 0 32px 0 rgba(104, 210, 180, 0.30);
+  animation: glassBubbleBreathe 4s ease-in-out infinite alternate;
+}
+
+[data-theme='glass-dark'] .glass-timer-bubble {
+  display: block;
+  background: radial-gradient(circle at 35% 28%, rgba(35, 62, 54, 0.82) 0%, rgba(14, 28, 24, 0.42) 50%, rgba(24, 46, 40, 0.75) 100%);
+  backdrop-filter: blur(28px) saturate(220%);
+  -webkit-backdrop-filter: blur(28px) saturate(220%);
+  border: 1.5px solid rgba(104, 176, 160, 0.48);
+  box-shadow: 
+    inset 0 3px 6px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -4px 8px 0 rgba(82, 186, 162, 0.28),
+    inset 3px 3px 14px 0 rgba(104, 176, 160, 0.38),
+    0 24px 56px -8px rgba(0, 0, 0, 0.65),
+    0 0 32px 0 rgba(82, 186, 162, 0.24);
+  animation: glassBubbleBreathe 4s ease-in-out infinite alternate;
+}
+
+/* Glass bubble top-left lens glare highlight */
+.glass-timer-bubble::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 38px;
+  width: 62px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(-38deg);
+  pointer-events: none;
+}
+
+.glass-timer-bubble-alert::before {
+  top: 14px;
+  left: 26px;
+  width: 44px;
+  height: 20px;
+}
+
+[data-theme='glass-dark'] .glass-timer-bubble::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(82, 186, 162, 0) 100%);
+}
+
+@keyframes glassBubbleBreathe {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+
+
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #0b0f0e;
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 120, 0.2);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 120, 120, 0.4);
+}
+
+/* Animations - Rock solid, zero layout shifts */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulseSubtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes countdownPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.countdown-anim {
+  animation: countdownPulse 1s ease-in-out infinite;
+}
