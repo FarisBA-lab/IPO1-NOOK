@@ -1,57 +1,139 @@
-# nook — Tecnología Calmada & Concentración (IPO)
+# nook
 
-Aplicación web interactiva desarrollada para la asignatura de **Interacción Persona-Ordenador I (IPO)** en la Escuela Superior de Ingeniería Informática de Albacete (ESIIAB) - UCLM (Curso 2026-2027).
+Prototipo móvil de temporizador de estudio y control ambiental periférico desarrollado para la asignatura de **Interacción Persona-Ordenador I** en la Escuela Superior de Ingeniería Informática de Albacete (ESIIAB) - Universidad de Castilla-La Mancha (Curso 2026-2027).
 
-**Autores:** Alejandro Escribano Palomares y Faris Badr-Eddine Boughaze  
-**Repositorio Oficial:** [https://github.com/FarisBA-lab/IPO1-NOOK](https://github.com/FarisBA-lab/IPO1-NOOK)
-
-Basada en el paradigma de **Tecnología Calmada (*Calm Technology*)**, diseño en **Mosaico Mixto (Leyes de la Gestalt)**, **Elevación Pura sin Bordes** y accesibilidad universal para daltonismo (WCAG 2.2 AAA).
+![React](https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite&logoColor=white)
+![WCAG](https://img.shields.io/badge/WCAG_2.2-AAA_Contrast-2E6B5E)
+![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
 ---
 
-## 🚀 Cómo Ejecutar la Aplicación
+## Tabla de contenidos
 
-### Opción 1: Lanzador Directo en Windows (Recomendado)
-Haz doble clic sobre el archivo **`iniciar_nook.bat`**. Abrirá automáticamente la aplicación en tu navegador en:
+1. [Descripcion general](#descripcion-general)
+2. [Caracteristicas](#caracteristicas)
+3. [Requisitos previos](#requisitos-previos)
+4. [Instalacion y ejecucion](#instalacion-y-ejecucion)
+5. [Pruebas en navegador y dimensiones de diseno](#pruebas-en-navegador-y-dimensiones-de-diseno)
+6. [Simulador de hardware y perifericos](#simulador-de-hardware-y-perifericos)
+7. [Estructura del proyecto](#estructura-del-proyecto)
+8. [Autores y contexto academico](#autores-y-contexto-academico)
+
+---
+
+## Descripcion general
+
+**nook** es una aplicacion web orientada a la concentracion durante el estudio. Su diseno sigue los principios de la *Calm Technology* (tecnologia calmada): la interfaz permanece en la periferia de la atencion del usuario mientras estudia y solo solicita atencion visual directa cuando es necesario o si se detecta una interrupcion involuntaria.
+
+El proyecto aborda tres retos especificos del factor humano evaluados en la asignatura:
+* **Inclusion cromatica y percepcion visual:** Soporte para daltonismo (deuteranopia, protanopia y acromatopsia) mediante indicadores textuales explicitos (`ON` / `OFF`) y paletas con ratio de contraste superior a 7:1 (WCAG 2.2 AAA).
+* **Mitigacion de carga cognitiva y deslices (*slips*):** Margen inicial de cortesia de 5 minutos al arrancar la sesion, retardo de confirmacion de 2 segundos para abandonar la sesion y bandeja de notas rapidas para registrar ideas intrusivas sin romper el ritmo de estudio.
+* **Control periferico a ciegas en bibliotecas:** Manejo sin mirar a la pantalla mediante gestos fisicos simulados (poner el movil boca abajo en la mesa, atajos de volumen para cambiar de audio o grabar notas de voz).
+
+---
+
+## Caracteristicas
+
+* **Temporizador de estudio:** Anillo de progreso temporal con hitos visuales y generacion de paisajes sonoros en audio 8D / binaural sintetizado mediante la Web Audio API (lluvia suave, ruido blanco, bosque y cafeteria).
+* **Modo Flip-to-Focus:** Deteccion del estado del terminal (en reposo boca abajo en la mesa frente a levantado en mano).
+* **Prevencion de errores:** Dialogos de salida protegidos con retardo de pulsacion continua y cuenta atras de 5 segundos antes de penalizar interrupciones.
+* **Sistema de temas y accesibilidad:** Modos claro y oscuro disponibles para los temas Nook, Roble, Niebla y Oceano, con cambio rapido a nivel de sistema o manual desde ajustes.
+* **Bandeja de notas rapidas:** Registro inmediato de apuntes mediante teclado virtual QWERTY o notas de voz simuladas.
+
+---
+
+## Requisitos previos
+
+* **Node.js:** version 18.0.0 o superior ([nodejs.org](https://nodejs.org/)).
+* **npm:** version 9.0.0 o superior (incluido habitualmente con Node.js).
+* Navegador moderno compatible con Web Audio API (Google Chrome, Microsoft Edge, Brave o Firefox).
+
+---
+
+## Instalacion y ejecucion
+
+### 1. Clonar el repositorio
+```bash
+git clone https://github.com/FarisBA-lab/IPO1-NOOK.git
+cd IPO1-NOOK
+```
+
+### 2. Instalar dependencias
+```bash
+npm install
+```
+
+### 3. Iniciar el servidor de desarrollo
+```bash
+npm run dev
+```
+La aplicacion estara disponible en:
 ```
 http://localhost:5173
 ```
 
-### Opción 2: Desde la Terminal
-```bash
-# 1. Entrar en la carpeta
-cd "C:\Users\faris\Desktop\26-27-UCLM\IPO\Practicas\IPO-NOOK"
+### 4. Lanzador rapido en Windows
+Si trabajas en Windows, puedes hacer doble clic en el archivo `iniciar_nook.bat` ubicado en la raiz del proyecto para abrir el navegador e iniciar Vite automaticamente.
 
-# 2. Iniciar el servidor de desarrollo
-npm run dev
+---
+
+## Pruebas en navegador y dimensiones de diseno
+
+La interfaz esta disenada para una resolucion movil de referencia de **`402 x 874 px`**.
+
+Para evaluar la aplicacion en su formato nativo:
+1. Abre `http://localhost:5173` en Google Chrome o Microsoft Edge.
+2. Abre las herramientas de desarrollo con `F12` o `Ctrl + Shift + I`.
+3. Activa la emulacion de dispositivos moviles con `Ctrl + Shift + M`.
+4. Define el tamano del viewport en **`402`** de ancho por **`874`** de alto.
+5. En la barra inferior del simulador, pulsa **`Marco: OFF (DevTools)`** para ocultar el marco decorativo y ajustar el lienzo de forma exacta a la pantalla emulada.
+
+---
+
+## Simulador de hardware y perifericos
+
+Dado que los navegadores web de escritorio no cuentan con acceso directo a chips NFC fisicos ni a botones de volumen dedicados, la aplicacion incorpora una barra lateral y un panel inferior que permiten simular estas interacciones:
+
+| Control simulado | Accion que reproduce |
+| :--- | :--- |
+| **Pegatina NFC** | Simula el contacto con una etiqueta NFC fisica de escritorio (acceso directo a sesion o vista previa). |
+| **Codigo QR** | Emula el escaneo con camara de un punto de estudio fisico. |
+| **Interruptor acelerometro** | Alterna entre "movil en mano" y "movil apoyado boca abajo en la mesa" para disparar el modo reposo. |
+| **Boton 2x Vol +** | Cambia en tiempo real la pista de audio 8D con paneo estereo sintetizado. |
+| **Boton Mantener Vol -** | Simula la grabacion de una nota de voz a ciegas y la guarda en la bandeja de la pantalla de inicio. |
+
+---
+
+## Estructura del proyecto
+
+```
+IPO-NOOK/
+├── public/                 # Favicon y recursos vectoriales estaticos
+├── src/
+│   ├── assets/             # Graficos SVG, vectores de interfaz e imagenes
+│   ├── components/         # Componentes reutilizables (HardwareSimulator, PhoneContainer, Modales, Toggle)
+│   ├── screens/            # Pantallas de la aplicacion (Login, Home, Sesion, Alerta, Ajustes, etc.)
+│   ├── utils/              # Utilidades de sonido Web Audio API (audio8d.ts) y vibracion (haptics.ts)
+│   ├── App.tsx             # Enrutador principal y gestion de maquina de estados
+│   ├── index.css           # Estilos base, sistema de capas de elevacion y tokens de color
+│   ├── main.tsx            # Punto de entrada de React
+│   └── types.ts            # Definiciones de tipos TypeScript
+├── MEMORIA_IPO.md          # Memoria tecnica y justificacion de usabilidad para la entrega
+├── iniciar_nook.bat        # Script de arranque rapido para Windows
+├── package.json            # Dependencias y scripts del proyecto
+├── tsconfig.json           # Configuracion del compilador TypeScript
+└── vite.config.ts          # Configuracion de empaquetado con Vite
 ```
 
 ---
 
-## 📱 Modo Inspeccionar Elemento en Móvil (`402 x 874 px`)
+## Autores y contexto academico
 
-Para probar la aplicación en sus dimensiones móviles reales de diseño:
-1. Abre la aplicación en Google Chrome, Microsoft Edge o Brave.
-2. Pulsa **`F12`** o haz clic derecho -> **Inspeccionar**.
-3. Activa la barra de dispositivos móviles con el icono de smartphone o pulsando **`Ctrl + Shift + M`**.
-4. En el selector superior de resolución, introduce:
-   * **Ancho:** `402`
-   * **Alto:** `874`
-5. En la barra flotante inferior de la aplicación, pulsa **`Marco: OFF (DevTools)`** para que el marco exterior se oculte y el lienzo de `402 x 874 px` ocupe limpiamente toda la ventana emulada.
-
----
-
-## 🕹️ Simulador de Hardware & Sensores Integrado
-
-En la parte izquierda de la pantalla dispones de una **barra lateral plegable** que permite simular todas las interacciones físicas sin tapar el lienzo del móvil:
-* **`Acercar NFC`**: Simula el toque de la etiqueta NFC física de tu escritorio.
-* **`Escanear QR`**: Simula el escaneo con la cámara óptica.
-* **`Móvil boca abajo en mesa`**: Simula el sensor de orientación / acelerómetro para apagar la pantalla y entrar en reposo profundo.
-* **`[2× Vol +]`**: Cambia la pista de audio 8D (*Lluvia suave*, *Ruido blanco*, *Bosque binaural*, *Cafetería*) con audio binaural real Web Audio API.
-* **`[Mantener Vol −]`**: Graba una nota rápida por voz sin mirar y la añade a la bandeja de notas de la Home.
-* **`Selector de Tema`**: Alterna instantáneamente entre los temas **Claro** (`#EFECE6`) y **Oscuro** (`#121816`) manteniendo la geometría fija.
-
----
-
-## 📚 Documentación para la Asignatura
-Consulta el archivo **`MEMORIA_IPO.md`** para la memoria académica completa con justificación de HCI, leyes de la Gestalt, heurísticas de Nielsen y diseño inclusivo.
+* **Autores:** Alejandro Escribano Palomares y Faris Badr-Eddine Boughaze
+* **Asignatura:** Interaccion Persona-Ordenador I (Codigo 42320)
+* **Titulacion:** Grado en Ingenieria Informatica
+* **Centro:** Escuela Superior de Ingenieria Informatica de Albacete (ESIIAB)
+* **Universidad:** Universidad de Castilla-La Mancha (UCLM)
+* **Licencia:** MIT (ver archivo `LICENSE` si procede)
