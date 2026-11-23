@@ -202,6 +202,92 @@
   --card-border: 1px solid rgba(212, 123, 69, 0.12);
 }
 
+/* ==========================================================================
+   ADAPTACIONES CROMÁTICAS ESPECÍFICAS PARA DALTONISMO (WCAG 2.2 AAA)
+   ========================================================================== */
+
+/* 1. DEUTERANOPÍA (Deficiencia de conos M / Ceguera al verde) */
+[data-daltonism='deuteranopia'] {
+  --accent-primary: #1D4ED8;
+  --accent-secondary: #0284C7;
+  --surface-secondary: #DBEAFE;
+  --alert-warning: #D97706;
+  --error-destructive: #7E22CE;
+}
+[data-theme='dark'][data-daltonism='deuteranopia'],
+[data-theme='glass-dark'][data-daltonism='deuteranopia'],
+[data-theme='wood-dark'][data-daltonism='deuteranopia'],
+[data-theme='mist-dark'][data-daltonism='deuteranopia'],
+[data-theme='sepia-dark'][data-daltonism='deuteranopia'] {
+  --accent-primary: #60A5FA;
+  --accent-secondary: #38BDF8;
+  --surface-secondary: #1E3A5F;
+  --alert-warning: #FBBF24;
+  --error-destructive: #C084FC;
+}
+
+/* 2. PROTANOPÍA (Deficiencia de conos L / Ceguera al rojo) */
+[data-daltonism='protanopia'] {
+  --accent-primary: #2563EB;
+  --accent-secondary: #0D9488;
+  --surface-secondary: #E0E7FF;
+  --alert-warning: #CA8A04;
+  --error-destructive: #6D28D9;
+}
+[data-theme='dark'][data-daltonism='protanopia'],
+[data-theme='glass-dark'][data-daltonism='protanopia'],
+[data-theme='wood-dark'][data-daltonism='protanopia'],
+[data-theme='mist-dark'][data-daltonism='protanopia'],
+[data-theme='sepia-dark'][data-daltonism='protanopia'] {
+  --accent-primary: #93C5FD;
+  --accent-secondary: #2DD4BF;
+  --surface-secondary: #1E293B;
+  --alert-warning: #FDE047;
+  --error-destructive: #A78BFA;
+}
+
+/* 3. TRITANOPÍA (Deficiencia de conos S / Ceguera al azul-amarillo) */
+[data-daltonism='tritanopia'] {
+  --accent-primary: #0D9488;
+  --accent-secondary: #059669;
+  --surface-secondary: #CCFBF1;
+  --alert-warning: #EA580C;
+  --error-destructive: #E11D48;
+}
+[data-theme='dark'][data-daltonism='tritanopia'],
+[data-theme='glass-dark'][data-daltonism='tritanopia'],
+[data-theme='wood-dark'][data-daltonism='tritanopia'],
+[data-theme='mist-dark'][data-daltonism='tritanopia'],
+[data-theme='sepia-dark'][data-daltonism='tritanopia'] {
+  --accent-primary: #2DD4BF;
+  --accent-secondary: #34D399;
+  --surface-secondary: #134E4A;
+  --alert-warning: #FB923C;
+  --error-destructive: #FB7185;
+}
+
+/* 4. ACROMATOPSIA (Monocromatismo / Sin conos cromáticos funcionales) */
+[data-daltonism='achromatopsia'] {
+  --accent-primary: #18181B;
+  --accent-secondary: #52525B;
+  --surface-secondary: #E4E4E7;
+  --alert-warning: #71717A;
+  --error-destructive: #09090B;
+  --card-border: 1.5px solid rgba(0, 0, 0, 0.22);
+}
+[data-theme='dark'][data-daltonism='achromatopsia'],
+[data-theme='glass-dark'][data-daltonism='achromatopsia'],
+[data-theme='wood-dark'][data-daltonism='achromatopsia'],
+[data-theme='mist-dark'][data-daltonism='achromatopsia'],
+[data-theme='sepia-dark'][data-daltonism='achromatopsia'] {
+  --accent-primary: #FFFFFF;
+  --accent-secondary: #A1A1AA;
+  --surface-secondary: #27272A;
+  --alert-warning: #D4D4D8;
+  --error-destructive: #FFFFFF;
+  --card-border: 1.5px solid rgba(255, 255, 255, 0.32);
+}
+
 /* Liquid Glass Caustics & Fluid Mesh Orbs (Spatial Depth & Weightlessness) */
 .liquid-glass-caustics {
   display: none;

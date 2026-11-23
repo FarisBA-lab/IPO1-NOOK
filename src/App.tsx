@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape } from './types';
+import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType } from './types';
 import { PhoneContainer } from './components/PhoneContainer';
 import { HardwareSimulator } from './components/HardwareSimulator';
 import { LoginScreen } from './screens/LoginScreen';
@@ -64,6 +64,7 @@ export const App: React.FC = () => {
   const [themeFamily, setThemeFamily] = useState<ThemeFamily>('nook');
   const [colorMode, setColorMode] = useState<ColorMode>('light');
   const [theme, setTheme] = useState<Theme>('light');
+  const [daltonismType, setDaltonismType] = useState<DaltonismType>('none');
   const [showBezel, setShowBezel] = useState<boolean>(true);
   const [isFaceDown, setIsFaceDown] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -165,10 +166,14 @@ export const App: React.FC = () => {
     },
   ]);
 
-  // Update data-theme attribute on root container
+  // Update data-theme and data-daltonism attributes on root container
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-daltonism', daltonismType);
+  }, [daltonismType]);
 
   // Toast feedback helper
   const showToast = (msg: string) => {
@@ -300,6 +305,7 @@ export const App: React.FC = () => {
         isFaceDown={isFaceDown}
         onPickUp={handleToggleFaceDown}
         activeScreen={currentScreen}
+        daltonismType={daltonismType}
       >
         {currentScreen === 'login' && (
           <LoginScreen
@@ -347,9 +353,18 @@ export const App: React.FC = () => {
             currentTheme={theme}
             themeFamily={themeFamily}
             colorMode={colorMode}
+            daltonismType={daltonismType}
             onThemeChange={handleThemeChange}
             onColorModeChange={handleColorModeChange}
             onThemeFamilyChange={handleThemeFamilyChange}
+            onDaltonismChange={(newDaltonism) => {
+              setDaltonismType(newDaltonism);
+              showToast(
+                newDaltonism === 'none'
+                  ? 'Perfil visual: Estándar Nook'
+                  : `Perfil visual: Adaptado a ${newDaltonism}`
+              );
+            }}
             onBack={() => setCurrentScreen('home')}
             onLogout={() => setCurrentScreen('login')}
           />
@@ -469,9 +484,11 @@ export const App: React.FC = () => {
         currentTheme={theme}
         themeFamily={themeFamily}
         colorMode={colorMode}
+        daltonismType={daltonismType}
         onThemeChange={handleThemeChange}
         onColorModeChange={handleColorModeChange}
         onThemeFamilyChange={handleThemeFamilyChange}
+        onDaltonismChange={setDaltonismType}
         showBezel={showBezel}
         onToggleBezel={() => setShowBezel(!showBezel)}
         isFaceDown={isFaceDown}

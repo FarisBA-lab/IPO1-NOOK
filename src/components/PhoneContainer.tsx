@@ -1,5 +1,6 @@
 import React from 'react';
 import { Wifi, BatteryMedium } from 'lucide-react';
+import type { DaltonismType } from '../types';
 
 interface PhoneContainerProps {
   children: React.ReactNode;
@@ -7,6 +8,7 @@ interface PhoneContainerProps {
   isFaceDown?: boolean;
   onPickUp?: () => void;
   activeScreen?: string;
+  daltonismType?: DaltonismType;
 }
 
 export const PhoneContainer: React.FC<PhoneContainerProps> = ({
@@ -14,6 +16,7 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
   showBezel = true,
   isFaceDown = false,
   onPickUp,
+  daltonismType = 'none',
 }) => {
   return (
     <div
@@ -39,6 +42,7 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
       {/* Actual 402 x 874 px Screen Area */}
       <div
         id="nook-screen"
+        data-daltonism={daltonismType}
         style={{
           width: '402px',
           height: '874px',

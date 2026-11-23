@@ -15,16 +15,18 @@ import {
   RotateCcw,
   Laptop,
 } from 'lucide-react';
-import type { Theme, ThemeFamily, ColorMode } from '../types';
+import type { Theme, ThemeFamily, ColorMode, DaltonismType } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 
 interface HardwareSimulatorProps {
   currentTheme: Theme;
   themeFamily?: ThemeFamily;
   colorMode?: ColorMode;
+  daltonismType?: DaltonismType;
   onThemeChange: (theme: Theme) => void;
   onColorModeChange?: (mode: ColorMode) => void;
   onThemeFamilyChange?: (family: ThemeFamily) => void;
+  onDaltonismChange?: (type: DaltonismType) => void;
   showBezel: boolean;
   onToggleBezel: () => void;
   isFaceDown: boolean;
@@ -39,9 +41,11 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
   currentTheme,
   themeFamily,
   colorMode = 'light',
+  daltonismType = 'none',
   onThemeChange,
   onColorModeChange,
   onThemeFamilyChange,
+  onDaltonismChange,
   showBezel,
   onToggleBezel,
   isFaceDown,
@@ -627,6 +631,54 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
               </button>
             );
           })}
+        </div>
+
+        {/* Daltonismo Simulator (Reto 1) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '6px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '9px', fontWeight: 800, color: '#8FA39A', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Daltonismo (Reto 1)
+            </span>
+            <span style={{ fontSize: '9px', fontWeight: 700, color: '#68B0A0' }}>
+              {daltonismType === 'none' ? 'Normal' : daltonismType}
+            </span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '3px' }}>
+            {[
+              { id: 'none', label: 'Normal' },
+              { id: 'deuteranopia', label: 'Deut.' },
+              { id: 'protanopia', label: 'Prot.' },
+              { id: 'tritanopia', label: 'Trit.' },
+              { id: 'achromatopsia', label: 'Acro.' },
+            ].map((d) => {
+              const active = daltonismType === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    if (onDaltonismChange) onDaltonismChange(d.id as DaltonismType);
+                  }}
+                  style={{
+                    padding: '4px 2px',
+                    borderRadius: '5px',
+                    backgroundColor: active ? '#68B0A0' : 'rgba(255,255,255,0.05)',
+                    color: active ? '#121816' : '#8FA39A',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '8.5px',
+                    fontWeight: 700,
+                    textAlign: 'center',
+                  }}
+                  title={`Simular adaptación a ${d.label}`}
+                >
+                  {d.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <button

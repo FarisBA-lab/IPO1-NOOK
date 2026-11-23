@@ -19,19 +19,23 @@ import {
   Feather,
   Eye,
   Laptop,
+  CheckCircle2,
 } from 'lucide-react';
-import type { Theme, ThemeFamily, ColorMode } from '../types';
+import type { Theme, ThemeFamily, ColorMode, DaltonismType } from '../types';
 import { Toggle } from '../components/Toggle';
 import { triggerHaptic } from '../utils/haptics';
 import { ThemeStoreModal } from '../components/ThemeStoreModal';
+import { IshiharaTestModal } from '../components/IshiharaTestModal';
 
 interface SettingsScreenProps {
   currentTheme: Theme;
   themeFamily?: ThemeFamily;
   colorMode?: ColorMode;
+  daltonismType?: DaltonismType;
   onThemeChange: (theme: Theme) => void;
   onColorModeChange?: (mode: ColorMode) => void;
   onThemeFamilyChange?: (family: ThemeFamily) => void;
+  onDaltonismChange?: (type: DaltonismType) => void;
   onBack: () => void;
   onLogout: () => void;
 }
@@ -96,14 +100,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   currentTheme,
   themeFamily,
   colorMode = 'light',
+  daltonismType = 'none',
   onThemeChange,
   onColorModeChange,
   onThemeFamilyChange,
+  onDaltonismChange,
   onBack,
   onLogout,
 }) => {
   const [colorBlindLabels, setColorBlindLabels] = useState(true);
   const [hapticIntensity, setHapticIntensity] = useState<'suave' | 'media' | 'fuerte'>('media');
+  const [showIshiharaModal, setShowIshiharaModal] = useState(false);
 
   // Modals state
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -625,11 +632,25 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
 
-        {/* Accessibility & Sensory Response */}
+        {/* Accessibility & Color Blindness Calibration (Reto 1: Daltonismo) */}
         <div style={{ marginBottom: '18px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-            Accesibilidad y respuesta sensorial
-          </p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
+              Inclusión cromática y daltonismo (Reto 1)
+            </p>
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                color: 'var(--accent-primary)',
+                backgroundColor: 'var(--surface-secondary)',
+                padding: '2px 8px',
+                borderRadius: '8px',
+              }}
+            >
+              WCAG 2.2 AAA
+            </span>
+          </div>
 
           <div
             style={{
@@ -637,20 +658,151 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               borderRadius: 'var(--radius-card)',
               boxShadow: 'var(--shadow-ambient)',
               border: 'var(--card-border)',
-              padding: '12px 16px',
+              padding: '14px 16px',
               display: 'flex',
               flexDirection: 'column',
               gap: '12px',
             }}
           >
-            {/* Row 1 */}
+            {/* Ishihara Test Trigger Button */}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('medium');
+                setShowIshiharaModal(true);
+              }}
+              style={{
+                width: '100%',
+                padding: '10px 14px',
+                borderRadius: '14px',
+                backgroundColor: 'var(--accent-primary)',
+                color: 'var(--bg-main)',
+                border: 'none',
+                fontSize: '12px',
+                fontWeight: 800,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Eye size={16} />
+                <span>Test de Ishihara (Diagnóstico interactivo)</span>
+              </div>
+              <ChevronRight size={16} />
+            </button>
+
+            {/* Profiles Selector Chips */}
+            <div>
+              <p style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                Perfil visual activo:
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {[
+                  { id: 'none', label: 'Tricromático (Normal)' },
+                  { id: 'deuteranopia', label: 'Deuteranopía (Verde)' },
+                  { id: 'protanopia', label: 'Protanopía (Rojo)' },
+                  { id: 'tritanopia', label: 'Tritanopía (Azul-Amarillo)' },
+                  { id: 'achromatopsia', label: 'Acromatopsia (Monocromo)' },
+                ].map((item) => {
+                  const isSelected = daltonismType === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light');
+                        if (onDaltonismChange) onDaltonismChange(item.id as DaltonismType);
+                      }}
+                      style={{
+                        padding: '6px 10px',
+                        borderRadius: '10px',
+                        backgroundColor: isSelected ? 'var(--accent-primary)' : 'var(--surface-secondary)',
+                        color: isSelected ? 'var(--bg-main)' : 'var(--text-primary)',
+                        border: isSelected ? 'none' : '1px solid rgba(120,120,120,0.12)',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      {isSelected && <CheckCircle2 size={12} />}
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Live Visual Preview of Daltonism Remapping */}
+            <div
+              style={{
+                backgroundColor: 'var(--surface-secondary)',
+                borderRadius: '14px',
+                padding: '10px 12px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+              }}
+            >
+              <div style={{ flex: 1 }}>
+                <p style={{ fontSize: '10px', fontWeight: 800, color: 'var(--text-secondary)', letterSpacing: '0.04em' }}>
+                  CALIBRACIÓN EN TIEMPO REAL
+                </p>
+                <p style={{ fontSize: '11px', color: 'var(--text-primary)', fontWeight: 600, marginTop: '2px' }}>
+                  {daltonismType === 'none'
+                    ? 'Acento botánico estándar'
+                    : daltonismType === 'deuteranopia'
+                    ? 'Reemplazo a Azul Cobalto (#1D4ED8)'
+                    : daltonismType === 'protanopia'
+                    ? 'Reemplazo a Azul Zafiro (#2563EB)'
+                    : daltonismType === 'tritanopia'
+                    ? 'Reemplazo a Turquesa (#0D9488)'
+                    : 'Monocromo de alto contraste puro'}
+                </p>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span
+                  style={{
+                    width: 14,
+                    height: 14,
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--accent-primary)',
+                    display: 'inline-block',
+                    boxShadow: '0 0 0 2px var(--surface-card)',
+                  }}
+                  title="Color primario de acento"
+                />
+                <span
+                  style={{
+                    width: 14,
+                    height: 14,
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--alert-warning)',
+                    display: 'inline-block',
+                    boxShadow: '0 0 0 2px var(--surface-card)',
+                  }}
+                  title="Color de alerta"
+                />
+              </div>
+            </div>
+
+            <div style={{ height: '1px', backgroundColor: 'rgba(120, 120, 120, 0.1)' }} />
+
+            {/* Row: ON/OFF text toggle */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
                 <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  Texto ON / OFF en controles
+                  Texto ON / OFF explícito
                 </h4>
                 <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                  Guía visual para daltonismo
+                  Cero dependencia del canal cromático
                 </p>
               </div>
               <Toggle checked={colorBlindLabels} onChange={setColorBlindLabels} />
@@ -658,12 +810,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <div style={{ height: '1px', backgroundColor: 'rgba(120, 120, 120, 0.1)' }} />
 
-            {/* Row 2: Haptic intensity */}
+            {/* Row: Haptic intensity */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
                 <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
                   Intensidad háptica
                 </h4>
+                <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                  Confirmación táctil de acciones
+                </p>
               </div>
               <div style={{ display: 'flex', gap: '4px' }}>
                 {(['suave', 'media', 'fuerte'] as const).map((lvl) => (
@@ -1496,6 +1651,18 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         colorMode={activeMode}
         onThemeChange={onThemeChange}
         onColorModeChange={handleSelectMode}
+      />
+
+      {/* Test de Ishihara Modal (Reto 1: Daltonismo) */}
+      <IshiharaTestModal
+        isOpen={showIshiharaModal}
+        onClose={() => setShowIshiharaModal(false)}
+        currentProfile={daltonismType}
+        onApplyProfile={(newProfile) => {
+          if (onDaltonismChange) {
+            onDaltonismChange(newProfile);
+          }
+        }}
       />
     </div>
   );
