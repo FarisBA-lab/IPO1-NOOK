@@ -14,118 +14,74 @@ interface TestQuestion {
   id: number;
   title: string;
   subtitle: string;
-  plateNumber: string;
-  targetNormal: string;
-  targetDeficiency: string;
-  paletteType: 'demo12' | 'trans74' | 'vanish6' | 'tritan29';
-  options: { label: string; value: string; diagnostic: DaltonismType | 'normal' }[];
+  imageSrc: string;
+  options: { label: string; value: string }[];
 }
 
 const QUESTIONS: TestQuestion[] = [
   {
     id: 1,
-    title: 'Lámina 1: Placa de Demostración Universal',
-    subtitle: 'Esta lámina de control de alto contraste debe ser legible por todos los observadores.',
-    plateNumber: '12',
-    targetNormal: '12',
-    targetDeficiency: 'Ninguno / Otro',
-    paletteType: 'demo12',
+    title: 'Lámina 1: Placa de Demostración Universal (Nº 1)',
+    subtitle: 'Esta lámina de control debe ser legible por la mayoría de observadores salvo acromatopsia severa.',
+    imageSrc: '/ishihara/plate1_12.svg',
     options: [
-      { label: 'Veo claramente el número 12', value: '12', diagnostic: 'normal' },
-      { label: 'Veo el número 21', value: '21', diagnostic: 'deuteranopia' },
-      { label: 'No distingo ningún número', value: 'none', diagnostic: 'achromatopsia' },
+      { label: 'Veo claramente el número 12', value: '12' },
+      { label: 'Veo el número 21', value: '21' },
+      { label: 'No distingo ningún número', value: 'none' },
     ],
   },
   {
     id: 2,
-    title: 'Lámina 2: Transformación Rojo-Verde (Deut/Prot)',
+    title: 'Lámina 2: Transformación Rojo-Verde (Nº 9)',
     subtitle: 'Evalúa la discriminación en el eje rojo-verde (conos L y M).',
-    plateNumber: '74',
-    targetNormal: '74',
-    targetDeficiency: '21',
-    paletteType: 'trans74',
+    imageSrc: '/ishihara/plate2_74.svg',
     options: [
-      { label: 'Veo el número 74', value: '74', diagnostic: 'normal' },
-      { label: 'Veo el número 21', value: '21', diagnostic: 'deuteranopia' },
-      { label: 'No distingo ningún número', value: 'none', diagnostic: 'protanopia' },
+      { label: 'Veo el número 74', value: '74' },
+      { label: 'Veo el número 21', value: '21' },
+      { label: 'No distingo ningún número', value: 'none' },
     ],
   },
   {
     id: 3,
-    title: 'Lámina 3: Desaparición Rojo-Verde (Protanopía)',
-    subtitle: 'Sensibilidad a tonos rojizos sobre fondos amarillentos/oliva.',
-    plateNumber: '6',
-    targetNormal: '6',
-    targetDeficiency: 'Ninguno',
-    paletteType: 'vanish6',
+    title: 'Lámina 3: Desaparición Rojo-Verde (Nº 11)',
+    subtitle: 'Sensibilidad cromática en tonos anaranjados sobre fondo verde oliva.',
+    imageSrc: '/ishihara/plate3_6.png',
     options: [
-      { label: 'Veo claramente el número 6', value: '6', diagnostic: 'normal' },
-      { label: 'Veo vagamente un número 9', value: '9', diagnostic: 'deuteranopia' },
-      { label: 'No veo ningún número (solo puntos)', value: 'none', diagnostic: 'protanopia' },
+      { label: 'Veo claramente el número 6', value: '6' },
+      { label: 'Veo vagamente un número 9', value: '9' },
+      { label: 'No veo ningún número (solo puntos)', value: 'none' },
     ],
   },
   {
     id: 4,
-    title: 'Lámina 4: Discriminación Azul-Amarillo (Tritanopía)',
-    subtitle: 'Evalúa la sensibilidad del cono S (longitudes de onda cortas).',
-    plateNumber: '29',
-    targetNormal: '29',
-    targetDeficiency: '70',
-    paletteType: 'tritan29',
+    title: 'Lámina 4: Diagnóstico Protan / Deutan (Nº 23)',
+    subtitle: 'Diferencia entre deficiencia al rojo (protanopía) y deficiencia al verde (deuteranopía).',
+    imageSrc: '/ishihara/plate4_42.png',
     options: [
-      { label: 'Veo el número 29', value: '29', diagnostic: 'normal' },
-      { label: 'Veo el número 70', value: '70', diagnostic: 'tritanopia' },
-      { label: 'No distingo ningún número', value: 'none', diagnostic: 'tritanopia' },
+      { label: 'Veo el número 42 completo', value: '42' },
+      { label: 'Veo solo el número 2', value: '2' },
+      { label: 'Veo solo el número 4', value: '4' },
+      { label: 'No distingo ningún número', value: 'none' },
+    ],
+  },
+  {
+    id: 5,
+    title: 'Lámina 5: Discriminación Azul-Amarillo (Tritanopía)',
+    subtitle: 'Evalúa la sensibilidad del cono S (longitudes de onda cortas) con luminancia equilibrada.',
+    imageSrc: '/ishihara/plate5_tritan_29.png',
+    options: [
+      { label: 'Veo claramente el número 29', value: '29' },
+      { label: 'Veo vagamente un número 70', value: '70' },
+      { label: 'No veo ningún número (solo puntos)', value: 'none' },
     ],
   },
 ];
 
-// Helper to render an authentic SVG Ishihara Plate
-const IshiharaPlateView: React.FC<{ paletteType: TestQuestion['paletteType']; numberText: string }> = ({
-  paletteType,
-  numberText,
+// Renders a genuine clinical Ishihara / pseudoisochromatic plate
+const IshiharaPlateView: React.FC<{ imageSrc: string; title: string }> = ({
+  imageSrc,
+  title,
 }) => {
-  // Palette definitions: bgDots vs numberDots
-  let bgColors: string[] = [];
-  let numColors: string[] = [];
-
-  switch (paletteType) {
-    case 'demo12':
-      // Orange number on sage/blue-green background
-      bgColors = ['#5C7C6D', '#6B8E7D', '#8AA89B', '#4E6C5E', '#7A9A8B'];
-      numColors = ['#E67E22', '#D35400', '#E74C3C', '#F39C12', '#C0392B'];
-      break;
-    case 'trans74':
-      // Coral-red number on olive/beige background
-      bgColors = ['#A8B885', '#C2CCA3', '#8E9E6D', '#9AA878', '#B5C492'];
-      numColors = ['#E06D53', '#D9534F', '#C94A4A', '#E25B45', '#D84315'];
-      break;
-    case 'vanish6':
-      // Red-orange on warm yellow-khaki
-      bgColors = ['#C8B88A', '#D4C69B', '#BFA976', '#DDD2AE', '#A69260'];
-      numColors = ['#E65100', '#EF6C00', '#D84315', '#F4511E', '#BF360C'];
-      break;
-    case 'tritan29':
-      // Green-yellow on violet-purple background
-      bgColors = ['#8E44AD', '#9B59B6', '#7D3C98', '#6C3483', '#A569BD'];
-      numColors = ['#27AE60', '#2ECC71', '#F1C40F', '#1ABC9C', '#229954'];
-      break;
-  }
-
-  // Generate 75 deterministic background dots
-  const bgDots = [
-    { cx: -50, cy: -60, r: 5.5, c: 0 }, { cx: -20, cy: -65, r: 6.2, c: 1 }, { cx: 20, cy: -65, r: 7.0, c: 2 }, { cx: 55, cy: -55, r: 5.8, c: 3 },
-    { cx: -65, cy: -35, r: 6.5, c: 4 }, { cx: 68, cy: -30, r: 7.2, c: 0 }, { cx: -72, cy: 0, r: 6.0, c: 1 }, { cx: 72, cy: 5, r: 6.8, c: 2 },
-    { cx: -68, cy: 35, r: 7.4, c: 3 }, { cx: 65, cy: 40, r: 6.2, c: 4 }, { cx: -50, cy: 62, r: 5.8, c: 0 }, { cx: -20, cy: 68, r: 6.5, c: 1 },
-    { cx: 20, cy: 70, r: 7.1, c: 2 }, { cx: 50, cy: 62, r: 6.0, c: 3 }, { cx: 0, cy: -75, r: 5.2, c: 4 }, { cx: 0, cy: 75, r: 6.3, c: 0 },
-    { cx: -75, cy: -15, r: 5.5, c: 1 }, { cx: 75, cy: -12, r: 6.0, c: 2 }, { cx: -76, cy: 18, r: 5.8, c: 3 }, { cx: 74, cy: 22, r: 6.2, c: 4 },
-    { cx: -35, cy: -45, r: 6.0, c: 0 }, { cx: 35, cy: -45, r: 6.5, c: 1 }, { cx: -40, cy: 45, r: 6.2, c: 2 }, { cx: 40, cy: 45, r: 7.0, c: 3 },
-    { cx: -55, cy: -10, r: 6.8, c: 4 }, { cx: 55, cy: -10, r: 6.0, c: 0 }, { cx: -52, cy: 15, r: 6.4, c: 1 }, { cx: 52, cy: 18, r: 7.2, c: 2 },
-    { cx: 0, cy: -50, r: 6.2, c: 3 }, { cx: 0, cy: 50, r: 6.5, c: 4 }, { cx: -25, cy: -30, r: 5.5, c: 0 }, { cx: 25, cy: -30, r: 6.0, c: 1 },
-    { cx: -28, cy: 30, r: 6.8, c: 2 }, { cx: 28, cy: 30, r: 6.2, c: 3 }, { cx: -15, cy: -15, r: 5.8, c: 4 }, { cx: 15, cy: -15, r: 6.2, c: 0 },
-    { cx: -15, cy: 15, r: 6.5, c: 1 }, { cx: 15, cy: 15, r: 6.0, c: 2 }, { cx: 0, cy: 0, r: 5.2, c: 3 },
-  ];
-
   return (
     <div
       style={{
@@ -133,63 +89,36 @@ const IshiharaPlateView: React.FC<{ paletteType: TestQuestion['paletteType']; nu
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '12px 0',
+        padding: '10px 0',
       }}
     >
       <div
         style={{
-          width: 200,
-          height: 200,
+          width: 204,
+          height: 204,
           borderRadius: '50%',
           overflow: 'hidden',
-          backgroundColor: '#EBE7DF',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.12), inset 0 0 16px rgba(0,0,0,0.06)',
+          backgroundColor: '#FFFFFF',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.12), inset 0 0 12px rgba(0,0,0,0.05)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           position: 'relative',
+          padding: '4px',
         }}
       >
-        <svg viewBox="-85 -85 170 170" width="100%" height="100%" style={{ display: 'block' }}>
-          {/* Background pseudoisochromatic dots */}
-          {bgDots.map((d, i) => (
-            <circle
-              key={`bg-${i}`}
-              cx={d.cx}
-              cy={d.cy}
-              r={d.r}
-              fill={bgColors[d.c % bgColors.length]}
-              opacity={0.88}
-            />
-          ))}
-
-          {/* Central Number rendered with pseudoisochromatic dots and textured glyph */}
-          <g>
-            <text
-              x="0"
-              y="22"
-              textAnchor="middle"
-              fontSize="68"
-              fontWeight="900"
-              fontFamily="var(--font-sans), sans-serif"
-              fill={numColors[0]}
-              letterSpacing="2"
-              style={{
-                userSelect: 'none',
-                filter: 'drop-shadow(0px 0px 2px rgba(0,0,0,0.05))',
-              }}
-            >
-              {numberText}
-            </text>
-            {/* Overlay dots simulating Ishihara texture over digits */}
-            <circle cx="-16" cy="-8" r={5.8} fill={numColors[1]} opacity={0.9} />
-            <circle cx="-24" cy="12" r={6.2} fill={numColors[2]} opacity={0.9} />
-            <circle cx="18" cy="-12" r={6.0} fill={numColors[3]} opacity={0.9} />
-            <circle cx="22" cy="10" r={5.5} fill={numColors[4]} opacity={0.9} />
-            <circle cx="0" cy="-6" r={5.2} fill={numColors[1]} opacity={0.85} />
-            <circle cx="0" cy="16" r={6.4} fill={numColors[3]} opacity={0.85} />
-          </g>
-        </svg>
+        <img
+          src={imageSrc}
+          alt={title}
+          draggable={false}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            display: 'block',
+            userSelect: 'none',
+          }}
+        />
       </div>
       <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '8px', fontWeight: 600 }}>
         Observa a 40-50 cm bajo iluminación uniforme
@@ -221,33 +150,32 @@ export const IshiharaTestModal: React.FC<IshiharaTestModalProps> = ({
     if (currentStep < QUESTIONS.length - 1) {
       setCurrentStep((prev) => prev + 1);
     } else {
-      // Evaluate all answers to determine diagnosis
       evaluateResults(newAnswers);
     }
   };
 
   const evaluateResults = (userAnswers: Record<number, string>) => {
     // Decision tree based on standard ophthalmological Ishihara evaluation:
-    const p1 = userAnswers[1]; // 12
-    const p2 = userAnswers[2]; // 74 or 21 or none
-    const p3 = userAnswers[3]; // 6 or none
-    const p4 = userAnswers[4]; // 29 or 70 or none
+    const p1 = userAnswers[1]; // 12 (control)
+    const p2 = userAnswers[2]; // 74 vs 21 vs none
+    const p3 = userAnswers[3]; // 6 vs 9 vs none
+    const p4 = userAnswers[4]; // 42 vs 2 (protan) vs 4 (deutan) vs none
+    const p5 = userAnswers[5]; // 29 vs 70 vs none
 
     let result: DaltonismType = 'none';
 
-    if (p1 === 'none') {
+    if (p1 === 'none' || (p2 === 'none' && p3 === 'none' && p4 === 'none' && p5 === 'none')) {
       result = 'achromatopsia';
-    } else if (p2 === '21' || (p2 === 'none' && p3 === 'none')) {
-      // Red-green deficit
-      if (p3 === 'none') {
-        result = 'protanopia'; // Red cone deficit (Protanopia)
-      } else {
-        result = 'deuteranopia'; // Green cone deficit (Deuteranopia)
-      }
-    } else if (p4 === '70' || p4 === 'none') {
-      result = 'tritanopia'; // Blue-yellow deficit
+    } else if (p4 === '2') {
+      result = 'protanopia';
+    } else if (p4 === '4') {
+      result = 'deuteranopia';
+    } else if (p2 === '21' || p2 === 'none' || p3 === 'none' || p3 === '9') {
+      result = p4 === 'none' ? 'protanopia' : 'deuteranopia';
+    } else if (p5 === 'none' || p5 === '70') {
+      result = 'tritanopia';
     } else {
-      result = 'none'; // Normal trichromacy
+      result = 'none';
     }
 
     setDiagnosedProfile(result);
@@ -370,7 +298,7 @@ export const IshiharaTestModal: React.FC<IshiharaTestModalProps> = ({
             </p>
 
             {/* Ishihara Plate Graphic */}
-            <IshiharaPlateView paletteType={q.paletteType} numberText={q.plateNumber} />
+            <IshiharaPlateView imageSrc={q.imageSrc} title={q.title} />
 
             {/* Answer Options */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '16px' }}>
