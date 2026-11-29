@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, CheckCircle2, ArrowRight, RotateCcw, Eye, Sparkles } from 'lucide-react';
 import type { DaltonismType } from '../types';
 import { triggerHaptic } from '../utils/haptics';
@@ -223,13 +224,14 @@ export const IshiharaTestModal: React.FC<IshiharaTestModalProps> = ({
     }
   };
 
-  return (
+  const modalContent = (
     <div
       style={{
         position: 'absolute',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.65)',
-        backdropFilter: 'blur(8px)',
+        backgroundColor: 'rgba(15, 22, 19, 0.42)',
+        backdropFilter: 'blur(6px)',
+        WebkitBackdropFilter: 'blur(6px)',
         zIndex: 9999,
         display: 'flex',
         flexDirection: 'column',
@@ -423,4 +425,7 @@ export const IshiharaTestModal: React.FC<IshiharaTestModalProps> = ({
       </div>
     </div>
   );
+
+  const target = typeof document !== 'undefined' ? document.getElementById('nook-screen') || document.body : null;
+  return target ? createPortal(modalContent, target) : modalContent;
 };

@@ -429,7 +429,7 @@ button.btn-help-ghost {
 }
 
 /* ==========================================================================
-   Modal Backdrop with Deep Optical Bokeh Blur (All Themes & Glass Optimization)
+   Modal Backdrop — Clean, Subtle Scrim & Soft Blur (All Themes)
    ========================================================================== */
 .modal-backdrop-full,
 div[style*="blur(4px)"] {
@@ -437,73 +437,19 @@ div[style*="blur(4px)"] {
   bottom: -30px !important;
   left: 0 !important;
   right: 0 !important;
-  background-color: rgba(14, 22, 19, 0.48) !important;
-  backdrop-filter: blur(24px) saturate(180%) contrast(92%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) contrast(92%) !important;
-  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  background-color: rgba(15, 22, 19, 0.40) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 [data-theme='dark'] .modal-backdrop-full,
-[data-theme='dark'] div[style*="blur(4px)"] {
-  background-color: rgba(0, 0, 0, 0.72) !important;
-  backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
-}
-
-[data-theme='glass-light'] .modal-backdrop-full,
-[data-theme='glass-light'] div[style*="blur(4px)"] {
-  background-color: rgba(18, 34, 29, 0.38) !important;
-  backdrop-filter: blur(28px) saturate(210%) contrast(90%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(210%) contrast(90%) !important;
-}
-
-[data-theme='glass-dark'] .modal-backdrop-full,
-[data-theme='glass-dark'] div[style*="blur(4px)"] {
-  background-color: rgba(5, 12, 10, 0.68) !important;
-  backdrop-filter: blur(30px) saturate(210%) contrast(95%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(210%) contrast(95%) !important;
-}
-
-[data-theme='forest-wood'] .modal-backdrop-full,
-[data-theme='forest-wood'] div[style*="blur(4px)"] {
-  background-color: rgba(35, 24, 15, 0.50) !important;
-  backdrop-filter: blur(24px) saturate(170%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
-}
-
-[data-theme='wood-dark'] .modal-backdrop-full,
-[data-theme='wood-dark'] div[style*="blur(4px)"] {
-  background-color: rgba(22, 16, 12, 0.72) !important;
-  backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
-}
-
-[data-theme='nordic-mist'] .modal-backdrop-full,
-[data-theme='nordic-mist'] div[style*="blur(4px)"] {
-  background-color: rgba(25, 28, 44, 0.48) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-}
-
-[data-theme='mist-dark'] .modal-backdrop-full,
-[data-theme='mist-dark'] div[style*="blur(4px)"] {
-  background-color: rgba(14, 17, 30, 0.74) !important;
-  backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(190%) contrast(95%) !important;
-}
-
-[data-theme='sepia'] .modal-backdrop-full,
-[data-theme='sepia'] div[style*="blur(4px)"] {
-  background-color: rgba(35, 30, 26, 0.46) !important;
-  backdrop-filter: blur(24px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-}
-
-[data-theme='sepia-dark'] .modal-backdrop-full,
-[data-theme='sepia-dark'] div[style*="blur(4px)"] {
-  background-color: rgba(20, 16, 14, 0.72) !important;
-  backdrop-filter: blur(26px) saturate(180%) contrast(95%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(180%) contrast(95%) !important;
+[data-theme='dark'] div[style*="blur(4px)"],
+[data-theme$='-dark'] .modal-backdrop-full,
+[data-theme$='-dark'] div[style*="blur(4px)"] {
+  background-color: rgba(0, 0, 0, 0.56) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
 }
 
 /* ==========================================================================
