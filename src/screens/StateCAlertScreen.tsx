@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FlipToFocusIllustration, NookIsotype } from '../assets/vectors';
+import { ModalPortal } from '../components/ModalPortal';
 import { AlertCircle, Keyboard, ArrowRight, Info, X } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -341,15 +342,13 @@ export const StateCAlertScreen: React.FC<StateCAlertScreenProps> = ({
 
       {/* Explanation Modal */}
       {showExplanationModal && (
+        <ModalPortal>
         <div
           className="modal-backdrop-full"
           style={{
             position: 'absolute',
-            top: '-44px',
-            bottom: '-30px',
-            left: 0,
-            right: 0,
-            zIndex: 100,
+            inset: 0,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
@@ -405,6 +404,7 @@ export const StateCAlertScreen: React.FC<StateCAlertScreenProps> = ({
             </button>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

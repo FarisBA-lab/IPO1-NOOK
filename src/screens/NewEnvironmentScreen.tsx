@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ModalPortal } from '../components/ModalPortal';
 import { NookIsotype } from '../assets/vectors';
 import {
   X,
@@ -527,16 +528,16 @@ export const NewEnvironmentScreen: React.FC<NewEnvironmentScreenProps> = ({
 
       {/* Icon Picker Modal */}
       {showIconModal && (
+        <ModalPortal>
         <div
+          className="modal-backdrop-full"
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 100,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setShowIconModal(false)}
         >
@@ -601,6 +602,7 @@ export const NewEnvironmentScreen: React.FC<NewEnvironmentScreenProps> = ({
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NookLogo } from '../assets/vectors';
+import { ModalPortal } from '../components/ModalPortal';
 import { Eye, EyeOff, X, Mail, CheckCircle2 } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -303,16 +304,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onNavigateReg
 
       {/* Forgot Password Modal */}
       {showForgotModal && (
+        <ModalPortal>
         <div
+          className="modal-backdrop-full"
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 100,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setShowForgotModal(false)}
         >
@@ -412,6 +413,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onNavigateReg
             )}
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

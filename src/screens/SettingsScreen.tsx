@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ModalPortal } from '../components/ModalPortal';
 import { NookIsotype } from '../assets/vectors';
 import {
   ArrowLeft,
@@ -1020,19 +1021,19 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </div>
 
       {/* ===================== MODALS ===================== */}
+      <ModalPortal>
 
       {/* 1. Modal Perfil del Estudiante */}
       {showProfileModal && (
         <div
+          className="modal-backdrop-full"
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 100,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setShowProfileModal(false)}
         >
@@ -1157,15 +1158,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* 2. Modal Sensores y Hardware */}
       {showSensorsModal && (
         <div
+          className="modal-backdrop-full"
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 100,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setShowSensorsModal(false)}
         >
@@ -1309,15 +1309,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* 3. Modal Privacidad y Términos */}
       {showPrivacyModal && (
         <div
+          className="modal-backdrop-full"
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 100,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setShowPrivacyModal(false)}
         >
@@ -1388,15 +1387,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* 4. Modal Memoria IPO UCLM */}
       {showAboutModal && (
         <div
+          className="modal-backdrop-full"
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 100,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setShowAboutModal(false)}
         >
@@ -1467,15 +1465,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* 5. Modal Calibrar Volumen */}
       {showVolumeModal && (
         <div
+          className="modal-backdrop-full"
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 100,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setShowVolumeModal(false)}
         >
@@ -1562,15 +1559,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* 6. Modal Gestos Físicos Feedback */}
       {showGestureModal && (
         <div
+          className="modal-backdrop-full"
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 100,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setShowGestureModal(null)}
         >
@@ -1642,6 +1638,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
       )}
+      </ModalPortal>
 
       {/* Tienda de Temas Modal */}
       <ThemeStoreModal

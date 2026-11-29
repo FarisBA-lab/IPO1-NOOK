@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ModalPortal } from '../components/ModalPortal';
 import { NookIsotype, NfcWavesIllustration } from '../assets/vectors';
 import { ArrowLeft, CheckCircle2, Radio, X } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
@@ -364,16 +365,16 @@ export const NfcScreen: React.FC<NfcScreenProps> = ({ onBack, onNavigateHome }) 
 
       {/* NFC Write Simulator Modal */}
       {showWritingModal && (
+        <ModalPortal>
         <div
+          className="modal-backdrop-full"
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 100,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setShowWritingModal(false)}
         >
@@ -428,6 +429,7 @@ export const NfcScreen: React.FC<NfcScreenProps> = ({ onBack, onNavigateHome }) 
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

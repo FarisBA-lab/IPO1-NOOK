@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NookIsotype, FlipToFocusIllustration } from '../assets/vectors';
+import { ModalPortal } from '../components/ModalPortal';
 import { Volume2, Mic, AlertTriangle, X, LogOut, Check } from 'lucide-react';
 import type { Environment, Soundscape } from '../types';
 import { audio8D } from '../utils/audio8d';
@@ -549,15 +550,13 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
 
       {/* Exit Confirmation Modal */}
       {showExitConfirmModal && (
+        <ModalPortal>
         <div
           className="modal-backdrop-full"
           style={{
             position: 'absolute',
-            top: '-44px',
-            bottom: '-30px',
-            left: 0,
-            right: 0,
-            zIndex: 100,
+            inset: 0,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
@@ -650,6 +649,7 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

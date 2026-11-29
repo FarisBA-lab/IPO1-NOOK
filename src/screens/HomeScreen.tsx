@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NookLogo } from '../assets/vectors';
+import { ModalPortal } from '../components/ModalPortal';
 import {
   Settings,
   MoreHorizontal,
@@ -652,18 +653,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </div>
 
       {/* ===================== MODALS ===================== */}
-
+      <ModalPortal>
       {/* 1. Modal Info Herramientas */}
       {selectedToolInfo && (
         <div
           className="modal-backdrop-full"
           style={{
             position: 'absolute',
-            top: '-44px',
-            bottom: '-30px',
-            left: 0,
-            right: 0,
-            zIndex: 100,
+            inset: 0,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
@@ -732,11 +730,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           className="modal-backdrop-full"
           style={{
             position: 'absolute',
-            top: '-44px',
-            bottom: '-30px',
-            left: 0,
-            right: 0,
-            zIndex: 100,
+            inset: 0,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
@@ -850,11 +845,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           className="modal-backdrop-full"
           style={{
             position: 'absolute',
-            top: '-44px',
-            bottom: '-30px',
-            left: 0,
-            right: 0,
-            zIndex: 100,
+            inset: 0,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
@@ -917,6 +909,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
       )}
+      </ModalPortal>
     </div>
   );
 };

@@ -90,6 +90,7 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
 
         {/* Screen Content */}
         <div
+          className="nook-screen-body"
           style={{
             flex: 1,
             position: 'relative',
@@ -97,6 +98,8 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
             overflowX: 'hidden',
             display: 'flex',
             flexDirection: 'column',
+            transition: 'filter 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+            transformOrigin: 'center center',
           }}
         >
           {children}

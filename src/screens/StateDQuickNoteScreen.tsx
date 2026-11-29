@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Check, ShieldCheck } from 'lucide-react';
+import { ModalPortal } from '../components/ModalPortal';
 import { triggerHaptic } from '../utils/haptics';
 
 interface StateDQuickNoteScreenProps {
@@ -554,15 +555,13 @@ export const StateDQuickNoteScreen: React.FC<StateDQuickNoteScreenProps> = ({
 
       {/* Safe Pause Info Modal */}
       {showSafeModal && (
+        <ModalPortal>
         <div
           className="modal-backdrop-full"
           style={{
             position: 'absolute',
-            top: '-44px',
-            bottom: '-30px',
-            left: 0,
-            right: 0,
-            zIndex: 100,
+            inset: 0,
+            zIndex: 9999,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
@@ -618,6 +617,7 @@ export const StateDQuickNoteScreen: React.FC<StateDQuickNoteScreenProps> = ({
             </button>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

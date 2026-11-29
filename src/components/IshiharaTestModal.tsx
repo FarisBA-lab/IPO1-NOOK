@@ -229,15 +229,12 @@ export const IshiharaTestModal: React.FC<IshiharaTestModalProps> = ({
       style={{
         position: 'absolute',
         inset: 0,
-        backgroundColor: 'rgba(15, 22, 19, 0.42)',
-        backdropFilter: 'blur(6px)',
-        WebkitBackdropFilter: 'blur(6px)',
         zIndex: 9999,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-end',
       }}
-      className="animate-fade-in"
+      className="modal-backdrop-full animate-fade-in"
     >
       <div
         style={{
