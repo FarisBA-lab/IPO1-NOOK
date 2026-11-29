@@ -640,13 +640,13 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
               Daltonismo (Reto 1)
             </span>
             <span style={{ fontSize: '9px', fontWeight: 700, color: '#68B0A0' }}>
-              {daltonismType === 'none' ? 'Normal' : daltonismType}
+              {daltonismType === 'none' ? 'Default' : daltonismType}
             </span>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '3px' }}>
             {[
-              { id: 'none', label: 'Normal' },
+              { id: 'none', label: 'Default' },
               { id: 'deuteranopia', label: 'Deut.' },
               { id: 'protanopia', label: 'Prot.' },
               { id: 'tritanopia', label: 'Trit.' },

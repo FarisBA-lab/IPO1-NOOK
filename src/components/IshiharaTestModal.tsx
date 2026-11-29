@@ -275,7 +275,7 @@ export const IshiharaTestModal: React.FC<IshiharaTestModalProps> = ({
         return 'Acromatopsia (Monocromático)';
       case 'none':
       default:
-        return 'Visión Tricromática Estándar';
+        return 'Visión Default (Tricromática)';
     }
   };
 
@@ -464,7 +464,7 @@ export const IshiharaTestModal: React.FC<IshiharaTestModalProps> = ({
                 }}
               >
                 <CheckCircle2 size={18} />
-                <span>Aplicar Perfil Calibrado ({diagnosedProfile === 'none' ? 'Estándar' : diagnosedProfile})</span>
+                <span>Aplicar Perfil Calibrado ({diagnosedProfile === 'none' ? 'Default' : diagnosedProfile})</span>
               </button>
 
               <button

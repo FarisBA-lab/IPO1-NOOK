@@ -306,6 +306,7 @@ export const App: React.FC = () => {
         onPickUp={handleToggleFaceDown}
         activeScreen={currentScreen}
         daltonismType={daltonismType}
+        theme={theme}
       >
         {currentScreen === 'login' && (
           <LoginScreen
@@ -361,7 +362,7 @@ export const App: React.FC = () => {
               setDaltonismType(newDaltonism);
               showToast(
                 newDaltonism === 'none'
-                  ? 'Perfil visual: Estándar Nook'
+                  ? 'Perfil visual: Default'
                   : `Perfil visual: Adaptado a ${newDaltonism}`
               );
             }}

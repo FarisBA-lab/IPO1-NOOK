@@ -214,11 +214,20 @@
   --alert-warning: #D97706;
   --error-destructive: #7E22CE;
 }
+[data-theme$='dark'][data-daltonism='deuteranopia'],
+[data-theme$='dark'] [data-daltonism='deuteranopia'],
 [data-theme='dark'][data-daltonism='deuteranopia'],
+[data-theme='dark'] [data-daltonism='deuteranopia'],
+[data-theme*='dark'][data-daltonism='deuteranopia'],
+[data-theme*='dark'] [data-daltonism='deuteranopia'],
 [data-theme='glass-dark'][data-daltonism='deuteranopia'],
+[data-theme='glass-dark'] [data-daltonism='deuteranopia'],
 [data-theme='wood-dark'][data-daltonism='deuteranopia'],
+[data-theme='wood-dark'] [data-daltonism='deuteranopia'],
 [data-theme='mist-dark'][data-daltonism='deuteranopia'],
-[data-theme='sepia-dark'][data-daltonism='deuteranopia'] {
+[data-theme='mist-dark'] [data-daltonism='deuteranopia'],
+[data-theme='sepia-dark'][data-daltonism='deuteranopia'],
+[data-theme='sepia-dark'] [data-daltonism='deuteranopia'] {
   --accent-primary: #60A5FA;
   --accent-secondary: #38BDF8;
   --surface-secondary: #1E3A5F;
@@ -234,11 +243,20 @@
   --alert-warning: #CA8A04;
   --error-destructive: #6D28D9;
 }
+[data-theme$='dark'][data-daltonism='protanopia'],
+[data-theme$='dark'] [data-daltonism='protanopia'],
 [data-theme='dark'][data-daltonism='protanopia'],
+[data-theme='dark'] [data-daltonism='protanopia'],
+[data-theme*='dark'][data-daltonism='protanopia'],
+[data-theme*='dark'] [data-daltonism='protanopia'],
 [data-theme='glass-dark'][data-daltonism='protanopia'],
+[data-theme='glass-dark'] [data-daltonism='protanopia'],
 [data-theme='wood-dark'][data-daltonism='protanopia'],
+[data-theme='wood-dark'] [data-daltonism='protanopia'],
 [data-theme='mist-dark'][data-daltonism='protanopia'],
-[data-theme='sepia-dark'][data-daltonism='protanopia'] {
+[data-theme='mist-dark'] [data-daltonism='protanopia'],
+[data-theme='sepia-dark'][data-daltonism='protanopia'],
+[data-theme='sepia-dark'] [data-daltonism='protanopia'] {
   --accent-primary: #93C5FD;
   --accent-secondary: #2DD4BF;
   --surface-secondary: #1E293B;
@@ -254,11 +272,20 @@
   --alert-warning: #EA580C;
   --error-destructive: #E11D48;
 }
+[data-theme$='dark'][data-daltonism='tritanopia'],
+[data-theme$='dark'] [data-daltonism='tritanopia'],
 [data-theme='dark'][data-daltonism='tritanopia'],
+[data-theme='dark'] [data-daltonism='tritanopia'],
+[data-theme*='dark'][data-daltonism='tritanopia'],
+[data-theme*='dark'] [data-daltonism='tritanopia'],
 [data-theme='glass-dark'][data-daltonism='tritanopia'],
+[data-theme='glass-dark'] [data-daltonism='tritanopia'],
 [data-theme='wood-dark'][data-daltonism='tritanopia'],
+[data-theme='wood-dark'] [data-daltonism='tritanopia'],
 [data-theme='mist-dark'][data-daltonism='tritanopia'],
-[data-theme='sepia-dark'][data-daltonism='tritanopia'] {
+[data-theme='mist-dark'] [data-daltonism='tritanopia'],
+[data-theme='sepia-dark'][data-daltonism='tritanopia'],
+[data-theme='sepia-dark'] [data-daltonism='tritanopia'] {
   --accent-primary: #2DD4BF;
   --accent-secondary: #34D399;
   --surface-secondary: #134E4A;
@@ -275,17 +302,26 @@
   --error-destructive: #09090B;
   --card-border: 1.5px solid rgba(0, 0, 0, 0.22);
 }
+[data-theme$='dark'][data-daltonism='achromatopsia'],
+[data-theme$='dark'] [data-daltonism='achromatopsia'],
 [data-theme='dark'][data-daltonism='achromatopsia'],
+[data-theme='dark'] [data-daltonism='achromatopsia'],
+[data-theme*='dark'][data-daltonism='achromatopsia'],
+[data-theme*='dark'] [data-daltonism='achromatopsia'],
 [data-theme='glass-dark'][data-daltonism='achromatopsia'],
+[data-theme='glass-dark'] [data-daltonism='achromatopsia'],
 [data-theme='wood-dark'][data-daltonism='achromatopsia'],
+[data-theme='wood-dark'] [data-daltonism='achromatopsia'],
 [data-theme='mist-dark'][data-daltonism='achromatopsia'],
-[data-theme='sepia-dark'][data-daltonism='achromatopsia'] {
+[data-theme='mist-dark'] [data-daltonism='achromatopsia'],
+[data-theme='sepia-dark'][data-daltonism='achromatopsia'],
+[data-theme='sepia-dark'] [data-daltonism='achromatopsia'] {
   --accent-primary: #FFFFFF;
-  --accent-secondary: #A1A1AA;
+  --accent-secondary: #E4E4E7;
   --surface-secondary: #27272A;
-  --alert-warning: #D4D4D8;
+  --alert-warning: #F4F4F5;
   --error-destructive: #FFFFFF;
-  --card-border: 1.5px solid rgba(255, 255, 255, 0.32);
+  --card-border: 1.5px solid rgba(255, 255, 255, 0.45);
 }
 
 /* Liquid Glass Caustics & Fluid Mesh Orbs (Spatial Depth & Weightlessness) */

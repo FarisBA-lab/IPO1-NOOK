@@ -701,7 +701,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 {[
-                  { id: 'none', label: 'Tricromático (Normal)' },
+                  { id: 'none', label: 'Default' },
                   { id: 'deuteranopia', label: 'Deuteranopía (Verde)' },
                   { id: 'protanopia', label: 'Protanopía (Rojo)' },
                   { id: 'tritanopia', label: 'Tritanopía (Azul-Amarillo)' },
@@ -757,7 +757,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 </p>
                 <p style={{ fontSize: '11px', color: 'var(--text-primary)', fontWeight: 600, marginTop: '2px' }}>
                   {daltonismType === 'none'
-                    ? 'Acento botánico estándar'
+                    ? 'Acento botánico default'
                     : daltonismType === 'deuteranopia'
                     ? 'Reemplazo a Azul Cobalto (#1D4ED8)'
                     : daltonismType === 'protanopia'

@@ -1,6 +1,9 @@
 <p align="center">
-  <img src="public/nook-logo-light.svg#gh-light-mode-only" alt="nook logo" width="230" />
-  <img src="public/nook-logo-dark.svg#gh-dark-mode-only" alt="nook logo" width="230" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FarisBA-lab/IPO1-NOOK/main/public/nook-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FarisBA-lab/IPO1-NOOK/main/public/nook-logo-light.svg">
+    <img alt="nook logo" src="https://raw.githubusercontent.com/FarisBA-lab/IPO1-NOOK/main/public/nook-logo-light.svg" width="230" />
+  </picture>
 </p>
 
 <p align="center">
@@ -123,7 +126,7 @@ Dado que los navegadores web de escritorio no cuentan con acceso directo a senso
 
 | Control simulado | Acción que reproduce |
 | :--- | :--- |
-| **Chips de Daltonismo** | Conmuta en tiempo real entre `Estándar`, `Deuteranopía`, `Protanopía`, `Tritanopía` y `Acromatopsia`. |
+| **Chips de Daltonismo** | Conmuta en tiempo real entre `Default`, `Deuteranopía`, `Protanopía`, `Tritanopía` y `Acromatopsia`. |
 | **Pegatina NFC** | Simula el contacto con una etiqueta NFC física de escritorio (acceso directo a sesión o vista previa). |
 | **Código QR** | Emula el escaneo con cámara de un punto de estudio físico. |
 | **Voltear 180°** | Alterna entre "móvil en mano" y "móvil apoyado boca abajo en la mesa" para activar la pantalla negra de foco. |

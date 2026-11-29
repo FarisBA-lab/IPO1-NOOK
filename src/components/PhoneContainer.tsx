@@ -9,6 +9,7 @@ interface PhoneContainerProps {
   onPickUp?: () => void;
   activeScreen?: string;
   daltonismType?: DaltonismType;
+  theme?: string;
 }
 
 export const PhoneContainer: React.FC<PhoneContainerProps> = ({
@@ -17,6 +18,7 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
   isFaceDown = false,
   onPickUp,
   daltonismType = 'none',
+  theme,
 }) => {
   return (
     <div
@@ -42,6 +44,7 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
       {/* Actual 402 x 874 px Screen Area */}
       <div
         id="nook-screen"
+        data-theme={theme}
         data-daltonism={daltonismType}
         style={{
           width: '402px',
