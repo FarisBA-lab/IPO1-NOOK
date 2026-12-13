@@ -133,7 +133,8 @@ export const StateCAlertScreen: React.FC<StateCAlertScreenProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
-            margin: '4px 0 10px 0',
+            padding: '10px 0',
+            margin: '6px 0 12px 0',
           }}
         >
           {/* Liquid Glass Bubble */}

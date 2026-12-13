@@ -206,7 +206,8 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
-            margin: '6px 0 14px 0',
+            padding: '12px 0',
+            margin: '8px 0 14px 0',
           }}
         >
           {/* Liquid Glass Bubble surrounding the active timer */}

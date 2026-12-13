@@ -509,8 +509,8 @@ button.btn-help-ghost {
 .glass-timer-bubble {
   display: none;
   position: absolute;
-  width: 242px;
-  height: 242px;
+  width: 218px;
+  height: 218px;
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
@@ -518,8 +518,8 @@ button.btn-help-ghost {
 }
 
 .glass-timer-bubble-alert {
-  width: 184px;
-  height: 184px;
+  width: 168px;
+  height: 168px;
 }
 
 [data-theme='glass-light'] .glass-timer-bubble {
@@ -556,10 +556,10 @@ button.btn-help-ghost {
 .glass-timer-bubble::before {
   content: '';
   position: absolute;
-  top: 18px;
-  left: 38px;
-  width: 62px;
-  height: 26px;
+  top: 15px;
+  left: 32px;
+  width: 54px;
+  height: 22px;
   border-radius: 50%;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
   transform: rotate(-38deg);
@@ -567,10 +567,10 @@ button.btn-help-ghost {
 }
 
 .glass-timer-bubble-alert::before {
-  top: 14px;
-  left: 26px;
-  width: 44px;
-  height: 20px;
+  top: 12px;
+  left: 24px;
+  width: 40px;
+  height: 18px;
 }
 
 [data-theme='glass-dark'] .glass-timer-bubble::before {
@@ -579,7 +579,7 @@ button.btn-help-ghost {
 
 @keyframes glassBubbleBreathe {
   0% { transform: scale(1); }
-  50% { transform: scale(1.025); }
+  50% { transform: scale(1.015); }
   100% { transform: scale(1); }
 }
 
