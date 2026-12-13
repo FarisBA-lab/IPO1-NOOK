@@ -101,6 +101,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     quickNotes: true,
   };
 
+  const extraEnvs = environments.slice(2);
+
+  const getSoundLabel = (s: Environment['soundscape']) =>
+    s === 'rain' ? '8D Lluvia' : s === 'whitenoise' ? '8D Blanco' : s === 'forest' ? '8D Bosque' : '8D Café';
+
   const handleTogglePlay = (id: string) => {
     triggerHaptic('light');
     if (playingNoteId === id) {
@@ -331,7 +336,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       {supportsKeyboardCommands && <kbd style={kbdStyle}>1</kbd>}
                     </h3>
                     <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '2px' }}>
-                      {primaryEnv.trigger.toUpperCase()} · Inicio directo · {primaryEnv.defaultDuration} min
+                      {primaryEnv.trigger.toUpperCase()} · {primaryEnv.triggerAction === 'instant' ? 'Inicio directo' : 'Previa'} · {primaryEnv.defaultDuration} min
                     </p>
                   </div>
                 </div>
@@ -485,22 +490,38 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     {supportsKeyboardCommands && <kbd style={kbdStyle}>2</kbd>}
                   </h4>
                   <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                    QR · Previa · 50m
+                    {secondaryEnv.trigger.toUpperCase()} · {secondaryEnv.triggerAction === 'instant' ? 'Directo' : 'Previa'} · {secondaryEnv.defaultDuration}m
                   </p>
                 </div>
-                <div style={{ display: 'flex', gap: '4px' }}>
-                  <span
-                    style={{
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      color: 'var(--accent-primary)',
-                      backgroundColor: 'var(--surface-secondary)',
-                      padding: '3px 7px',
-                      borderRadius: '8px',
-                    }}
-                  >
-                    8D Blanco
-                  </span>
+                <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                  {secondaryEnv.audio8D && (
+                    <span
+                      style={{
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        color: 'var(--accent-primary)',
+                        backgroundColor: 'var(--surface-secondary)',
+                        padding: '3px 7px',
+                        borderRadius: '8px',
+                      }}
+                    >
+                      {getSoundLabel(secondaryEnv.soundscape)}
+                    </span>
+                  )}
+                  {secondaryEnv.flipToFocus && (
+                    <span
+                      style={{
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        color: 'var(--accent-primary)',
+                        backgroundColor: 'var(--surface-secondary)',
+                        padding: '3px 7px',
+                        borderRadius: '8px',
+                      }}
+                    >
+                      Flip
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -550,6 +571,90 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* Extra / User-created Environments with their exact configured options */}
+            {extraEnvs.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
+                {extraEnvs.map((env, idx) => (
+                  <div
+                    key={env.id}
+                    onClick={() => {
+                      triggerHaptic('medium');
+                      onOpenEnvironment(env);
+                    }}
+                    style={{
+                      width: '100%',
+                      backgroundColor: 'var(--surface-card)',
+                      borderRadius: 'var(--radius-card)',
+                      boxShadow: 'var(--shadow-ambient)',
+                      border: 'var(--card-border)',
+                      padding: '12px 14px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <h4 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>{env.name}</span>
+                          {supportsKeyboardCommands && idx === 0 && <kbd style={kbdStyle}>3</kbd>}
+                        </h4>
+                        <p style={{ fontSize: '11px', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '2px' }}>
+                          {env.trigger.toUpperCase()} · {env.triggerAction === 'instant' ? 'Inicio directo' : 'Previa'} · {env.defaultDuration} min
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          triggerHaptic('light');
+                          onEditEnvironment(env);
+                        }}
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: '50%',
+                          backgroundColor: 'transparent',
+                          border: 'none',
+                          color: 'var(--text-secondary)',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                        aria-label={`Editar ${env.name}`}
+                      >
+                        <MoreHorizontal size={18} />
+                      </button>
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      {env.flipToFocus && (
+                        <span style={{ padding: '3px 8px', borderRadius: '8px', backgroundColor: 'var(--surface-secondary)', color: 'var(--accent-primary)', fontSize: '10.5px', fontWeight: 700 }}>
+                          Flip-to-Focus
+                        </span>
+                      )}
+                      {env.audio8D && (
+                        <span style={{ padding: '3px 8px', borderRadius: '8px', backgroundColor: 'var(--surface-secondary)', color: 'var(--accent-primary)', fontSize: '10.5px', fontWeight: 700 }}>
+                          {getSoundLabel(env.soundscape)}
+                        </span>
+                      )}
+                      {env.quickNotes && (
+                        <span style={{ padding: '3px 8px', borderRadius: '8px', backgroundColor: 'var(--surface-secondary)', color: 'var(--accent-primary)', fontSize: '10.5px', fontWeight: 700 }}>
+                          Notas Voz/Txt
+                        </span>
+                      )}
+                      {env.biblioMode && (
+                        <span style={{ padding: '3px 8px', borderRadius: '8px', backgroundColor: 'var(--surface-secondary)', color: 'var(--accent-primary)', fontSize: '10.5px', fontWeight: 700 }}>
+                          Silencio
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
