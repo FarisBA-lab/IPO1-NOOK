@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType, DeviceViewport, SocialContext } from './types';
 import { PhoneContainer } from './components/PhoneContainer';
 import { HardwareSimulator } from './components/HardwareSimulator';
@@ -207,16 +207,21 @@ export const App: React.FC = () => {
     }
   };
 
+  const tiltHandlerRef = useRef(applyTiltSensorReading);
+  useEffect(() => {
+    tiltHandlerRef.current = applyTiltSensorReading;
+  });
+
   useEffect(() => {
     const onOrientation = (ev: DeviceOrientationEvent) => {
       if (typeof ev.beta === 'number') {
         const absBeta = Math.min(180, Math.round(Math.abs(ev.beta)));
-        applyTiltSensorReading(absBeta);
+        tiltHandlerRef.current(absBeta);
       }
     };
     window.addEventListener('deviceorientation', onOrientation);
     return () => window.removeEventListener('deviceorientation', onOrientation);
-  });
+  }, []);
 
   // 8D Audio manager reacting to session states
   useEffect(() => {
@@ -340,6 +345,7 @@ export const App: React.FC = () => {
       <PhoneContainer
         showBezel={showBezel}
         isFaceDown={isFaceDown}
+        tiltAngle={tiltAngle}
         onPickUp={() => {
           setTiltAngle(30);
           handleToggleFaceDown();
@@ -470,6 +476,7 @@ export const App: React.FC = () => {
             initialSeconds={2600}
             totalSeconds={activeEnvironment.defaultDuration * 60 || 2700}
             soundscape={activeSoundscape}
+            tiltAngle={tiltAngle}
             onExitSession={() => {
               showToast('Sesión finalizada con éxito');
               setCurrentScreen('home');
@@ -526,6 +533,9 @@ export const App: React.FC = () => {
           onClose={() => setShowVoiceModal(false)}
           socialContext={socialContext}
           onSocialContextChange={setSocialContext}
+          isSessionActive={currentScreen === 'state-b' || currentScreen === 'state-c'}
+          activeEnvironmentName={activeEnvironment.name}
+          activeDurationMinutes={activeEnvironment.defaultDuration}
           onExecuteCommand={(cmd: ParsedVoiceCommand) => {
             if (cmd.intent === 'quick_note' && cmd.noteText) {
               const newNote: QuickNote = {
@@ -545,6 +555,7 @@ export const App: React.FC = () => {
               setActiveSoundscape(updatedEnv.soundscape || 'rain');
               setCurrentScreen('state-b');
               showToast(`Sesión iniciada por voz: ${updatedEnv.name} (${updatedEnv.defaultDuration} min)`);
+              window.setTimeout(() => setShowVoiceModal(false), 650);
             } else if (cmd.intent === 'next_sound') {
               handleSimulateVolPlusDouble();
             } else if (cmd.intent === 'toggle_theme' && cmd.themeTarget) {

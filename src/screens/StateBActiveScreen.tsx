@@ -11,6 +11,7 @@ interface StateBActiveScreenProps {
   initialSeconds?: number;
   totalSeconds?: number;
   soundscape: Soundscape;
+  tiltAngle?: number;
   onExitSession: () => void;
   onPhoneLifted: () => void;
   onFaceDownToggle: () => void;
@@ -25,6 +26,7 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
   initialSeconds = 2600, // 43:20
   totalSeconds = 2700, // 45:00
   soundscape,
+  tiltAngle = 30,
   onExitSession,
   onPhoneLifted,
   onFaceDownToggle,
@@ -331,6 +333,23 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
           <h3 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px' }}>
             Coloca el móvil boca abajo
           </h3>
+
+          <div
+            style={{
+              marginTop: '6px',
+              padding: '4px 10px',
+              borderRadius: '10px',
+              backgroundColor: 'var(--surface-secondary)',
+              border: '1px solid rgba(104, 176, 160, 0.25)',
+              color: 'var(--text-primary)',
+              fontSize: '10.5px',
+              fontWeight: 700,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            Sensor β: <strong style={{ color: 'var(--accent-primary)' }}>{tiltAngle}°</strong> ·{' '}
+            {tiltAngle >= 155 ? 'En mesa' : tiltAngle >= 130 ? 'Banda histéresis' : 'En mano'} · Umbral 130°–155°
+          </div>
 
           <div
             style={{

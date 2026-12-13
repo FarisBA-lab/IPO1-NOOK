@@ -115,6 +115,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <div>
         {/* Header with Clickable Logo to Home */}
         <div
+          className="home-header-row"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -202,7 +203,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         <div className="home-responsive-columns">
         {/* Section: Tus entornos */}
-        <div style={{ marginBottom: '22px' }}>
+        <div className="home-env-section" style={{ marginBottom: '22px' }}>
           <div
             style={{
               display: 'flex',
@@ -247,6 +248,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gap-grid)' }}>
             {/* Panoramic Primary Card (354 x 138 px) */}
             <div
+              className="home-primary-card"
               onClick={() => {
                 triggerHaptic('medium');
                 onOpenEnvironment(primaryEnv);
@@ -401,6 +403,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div style={{ display: 'flex', gap: 'var(--gap-grid)', width: '100%' }}>
               {/* Left Square: Second Environment */}
               <div
+                className="home-square-card"
                 onClick={() => {
                   triggerHaptic('medium');
                   onOpenEnvironment(secondaryEnv);
@@ -460,6 +463,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
               {/* Right Square: Action Card 'Nuevo entorno' */}
               <div
+                className="home-square-card"
                 onClick={() => {
                   triggerHaptic('medium');
                   onNewEnvironment();
@@ -541,6 +545,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               quickNotes.map((note) => (
                 <div
                   key={note.id}
+                  className="home-note-card"
                   onClick={() => {
                     triggerHaptic('light');
                     setSelectedNoteDetail(note);
@@ -658,6 +663,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <div className="home-cta-bar" style={{ paddingTop: '16px', width: '100%' }}>
         <button
           type="button"
+          className="home-cta-btn"
           onClick={() => {
             triggerHaptic('medium');
             onScanPhysicalTag();

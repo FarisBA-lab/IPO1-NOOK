@@ -6,6 +6,7 @@ interface PhoneContainerProps {
   children: React.ReactNode;
   showBezel?: boolean;
   isFaceDown?: boolean;
+  tiltAngle?: number;
   onPickUp?: () => void;
   activeScreen?: string;
   daltonismType?: DaltonismType;
@@ -23,6 +24,7 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
   children,
   showBezel = true,
   isFaceDown = false,
+  tiltAngle = 30,
   onPickUp,
   daltonismType = 'none',
   theme,
@@ -186,9 +188,24 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
             <h3 style={{ fontSize: 18, fontWeight: 700, color: '#E6E4DD', marginBottom: 8 }}>
               Móvil boca abajo en reposo
             </h3>
-            <p style={{ fontSize: 13, color: '#8FA39A', maxWidth: 260, lineHeight: 1.5, marginBottom: 24 }}>
+            <p style={{ fontSize: 13, color: '#8FA39A', maxWidth: 260, lineHeight: 1.5, marginBottom: 14 }}>
               Pantalla apagada para eliminar distracciones. Audio 8D y controles de volumen activos.
             </p>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: '#A6D1C5',
+                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                border: '1px solid rgba(104, 176, 160, 0.35)',
+                padding: '6px 12px',
+                borderRadius: 12,
+                marginBottom: 18,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              Sensor orientación β: {tiltAngle}° · Apoyado en mesa (≥ 155°)
+            </div>
             <div
               style={{
                 fontSize: 12,

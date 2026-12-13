@@ -17,6 +17,9 @@ interface VoiceAssistantModalProps {
   socialContext: SocialContext;
   onSocialContextChange: (ctx: SocialContext) => void;
   onExecuteCommand: (cmd: ParsedVoiceCommand) => void;
+  isSessionActive?: boolean;
+  activeEnvironmentName?: string;
+  activeDurationMinutes?: number;
 }
 
 interface DialogueTurn {
@@ -38,6 +41,9 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
   socialContext,
   onSocialContextChange,
   onExecuteCommand,
+  isSessionActive = false,
+  activeEnvironmentName = 'Biblioteca General',
+  activeDurationMinutes = 45,
 }) => {
   const [isListening, setIsListening] = useState(false);
   const [transcriptInput, setTranscriptInput] = useState('');
@@ -68,7 +74,11 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
     if (!trimmed) return;
     triggerHaptic('medium');
 
-    const parsed = parseSpanishVoiceCommand(trimmed);
+    const parsed = parseSpanishVoiceCommand(trimmed, {
+      isSessionActive,
+      environmentName: activeEnvironmentName,
+      durationMinutes: activeDurationMinutes,
+    });
     setDialogue((prev) => [
       ...prev,
       { role: 'user', text: trimmed, meta: 'STT · Entrada vocal' },
@@ -242,8 +252,14 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
               <span style={{ fontSize: '10px', fontWeight: 800, color: 'var(--text-secondary)', letterSpacing: '0.04em' }}>
                 CONTEXTO SOCIAL Y PUDOR (SALIDA TTS)
               </span>
-              <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--accent-primary)' }}>
-                {ttsSupported ? 'TTS Activo' : 'TTS Simulado'}
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  color: isSilentLibrary ? 'var(--alert-warning)' : 'var(--accent-primary)',
+                }}
+              >
+                {isSilentLibrary ? 'TTS Silenciado' : ttsSupported ? 'TTS Activo' : 'TTS Simulado'}
               </span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
@@ -276,6 +292,9 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
                 type="button"
                 onClick={() => {
                   triggerHaptic('light');
+                  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                  }
                   onSocialContextChange('library');
                 }}
                 style={{

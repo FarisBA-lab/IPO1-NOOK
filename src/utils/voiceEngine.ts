@@ -36,7 +36,13 @@ export function speakFeedback(text: string, silentMode: boolean): void {
   }
 }
 
-export function parseSpanishVoiceCommand(raw: string): ParsedVoiceCommand {
+export interface VoiceSessionContext {
+  isSessionActive?: boolean;
+  environmentName?: string;
+  durationMinutes?: number;
+}
+
+export function parseSpanishVoiceCommand(raw: string, ctx?: VoiceSessionContext): ParsedVoiceCommand {
   const text = raw.trim();
   const lower = text.toLowerCase();
 
@@ -71,9 +77,17 @@ export function parseSpanishVoiceCommand(raw: string): ParsedVoiceCommand {
 
   // 3. Time remaining
   if (/(cu[aá]nto queda|tiempo restante|qu[eé] hora|tiempo)/i.test(lower)) {
+    const envName = ctx?.environmentName || 'Biblioteca General';
+    const mins = ctx?.durationMinutes || 45;
+    if (ctx?.isSessionActive) {
+      return {
+        intent: 'time_left',
+        spokenReply: `Sigues en tu sesión activa de ${envName} (${mins} minutos configurados). Mantén el móvil boca abajo para no perder el foco.`,
+      };
+    }
     return {
       intent: 'time_left',
-      spokenReply: 'Te quedan 43 minutos de concentración activa en tu sesión actual.',
+      spokenReply: `Ahora mismo no hay ninguna sesión en marcha. Puedes decir «Iniciar ${envName} ${mins} minutos» para empezar.`,
     };
   }
 
