@@ -19,9 +19,9 @@ import {
   Copy,
   Info,
   VolumeX,
-  Hand,
+  Command,
 } from 'lucide-react';
-import type { Environment, QuickNote, HandednessMode } from '../types';
+import type { Environment, QuickNote } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 
 interface HomeScreenProps {
@@ -35,7 +35,7 @@ interface HomeScreenProps {
   onDeleteNote: (id: string) => void;
   onNavigateHome?: () => void;
   audioFreeMode?: boolean;
-  handednessMode?: HandednessMode;
+  onOpenCommandPalette?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -49,7 +49,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onDeleteNote,
   onNavigateHome,
   audioFreeMode = false,
-  handednessMode = 'standard',
+  onOpenCommandPalette,
 }) => {
   const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
   const [selectedToolInfo, setSelectedToolInfo] = useState<{ title: string; desc: string; icon: string } | null>(null);
@@ -170,50 +170,58 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <span>Sin sonido</span>
               </span>
             )}
-            {handednessMode === 'standard' ? (
+            {onOpenCommandPalette && (
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic('light');
-                  onNavigateSettings();
+                  onOpenCommandPalette();
                 }}
+                title="Paleta de comandos rápidos (Ctrl + K · Reto 2)"
+                aria-label="Abrir paleta de comandos rápidos"
                 style={{
-                  padding: '8px 14px',
+                  padding: '7px 10px',
                   backgroundColor: 'var(--surface-card)',
                   border: 'var(--card-border)',
-                  borderRadius: '20px',
+                  borderRadius: '16px',
                   boxShadow: 'var(--shadow-ambient)',
-                  color: 'var(--text-primary)',
-                  fontSize: '13px',
+                  color: 'var(--text-secondary)',
+                  fontSize: '11.5px',
                   fontWeight: 700,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <Settings size={15} />
-                <span>Ajustes</span>
-              </button>
-            ) : (
-              <span
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: '16px',
-                  backgroundColor: 'var(--surface-secondary)',
-                  color: 'var(--accent-primary)',
-                  fontSize: '10.5px',
-                  fontWeight: 800,
-                  display: 'flex',
-                  alignItems: 'center',
                   gap: '4px',
                 }}
-                title="Controles desplazados a la zona inferior del pulgar (Ley de Fitts)"
               >
-                <Hand size={12} />
-                <span>{handednessMode === 'right' ? '1 mano · Diestro' : '1 mano · Zurdo'}</span>
-              </span>
+                <Command size={13} color="var(--accent-primary)" />
+                <span>Ctrl+K</span>
+              </button>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                onNavigateSettings();
+              }}
+              style={{
+                padding: '8px 14px',
+                backgroundColor: 'var(--surface-card)',
+                border: 'var(--card-border)',
+                borderRadius: '20px',
+                boxShadow: 'var(--shadow-ambient)',
+                color: 'var(--text-primary)',
+                fontSize: '13px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <Settings size={15} />
+              <span>Ajustes</span>
+            </button>
           </div>
         </div>
 
@@ -415,15 +423,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </div>
             </div>
 
-            {/* Row of 2 Parallel Squares (171 px each) - mirrors in left-hand mode (Reto 9) */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: handednessMode === 'left' ? 'row-reverse' : 'row',
-                gap: 'var(--gap-grid)',
-                width: '100%',
-              }}
-            >
+            {/* Row of 2 Parallel Squares (171 px each) */}
+            <div style={{ display: 'flex', gap: 'var(--gap-grid)', width: '100%' }}>
               {/* Left Square: Second Environment */}
               <div
                 className="home-square-card"
@@ -589,7 +590,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <div
                     style={{
                       display: 'flex',
-                      flexDirection: handednessMode === 'left' ? 'row-reverse' : 'row',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: '12px',
@@ -672,8 +672,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       onDeleteNote(note.id);
                     }}
                     style={{
-                      padding: handednessMode === 'standard' ? '6px 14px' : '10px 14px',
-                      minHeight: handednessMode === 'standard' ? 'auto' : '40px',
+                      padding: '6px 14px',
                       borderRadius: '12px',
                       backgroundColor: 'var(--surface-secondary)',
                       color: 'var(--accent-primary)',
@@ -715,89 +714,35 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </div>
 
-      {/* Thumb Zone Fixed Bar (Adapts to Reto 9 Fitts's Law: Standard / Right / Left) */}
-      <div className="home-cta-bar" style={{ paddingTop: '14px', width: '100%' }}>
-        {handednessMode !== 'standard' && (
-          <div
-            style={{
-              fontSize: '10px',
-              fontWeight: 800,
-              color: 'var(--accent-primary)',
-              marginBottom: '6px',
-              textAlign: handednessMode === 'left' ? 'left' : 'right',
-              letterSpacing: '0.02em',
-            }}
-          >
-            Zona del pulgar ({handednessMode === 'right' ? 'Diestro' : 'Zurdo'}) · Botones ≥ 52 px (Ley de Fitts)
-          </div>
-        )}
-        <div
+      {/* Thumb Zone Fixed Button */}
+      <div className="home-cta-bar" style={{ paddingTop: '16px', width: '100%' }}>
+        <button
+          type="button"
+          className="home-cta-btn"
+          onClick={() => {
+            triggerHaptic('medium');
+            onScanPhysicalTag();
+          }}
           style={{
-            display: 'flex',
-            flexDirection: handednessMode === 'left' ? 'row-reverse' : 'row',
-            gap: '10px',
             width: '100%',
+            height: '56px',
+            backgroundColor: 'var(--accent-primary)',
+            color: 'var(--bg-main)',
+            borderRadius: 'var(--radius-card)',
+            border: 'none',
+            fontSize: '15px',
+            fontWeight: 700,
+            cursor: 'pointer',
+            boxShadow: 'var(--shadow-ambient)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
           }}
         >
-          <button
-            type="button"
-            className="home-cta-btn"
-            onClick={() => {
-              triggerHaptic('medium');
-              onScanPhysicalTag();
-            }}
-            style={{
-              flex: 1,
-              height: '56px',
-              backgroundColor: 'var(--accent-primary)',
-              color: 'var(--bg-main)',
-              borderRadius: 'var(--radius-card)',
-              border: 'none',
-              fontSize: '15px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: 'var(--shadow-ambient)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-            }}
-          >
-            <QrCode size={19} />
-            <span>Escanear QR o acercar NFC</span>
-          </button>
-
-          {handednessMode !== 'standard' && (
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('light');
-                onNavigateSettings();
-              }}
-              aria-label="Abrir Ajustes en zona del pulgar"
-              title="Ajustes (Zona del pulgar · Ley de Fitts)"
-              style={{
-                width: '72px',
-                height: '56px',
-                backgroundColor: 'var(--surface-card)',
-                color: 'var(--text-primary)',
-                borderRadius: 'var(--radius-card)',
-                border: '1.5px solid var(--accent-primary)',
-                boxShadow: 'var(--shadow-ambient)',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '2px',
-                flexShrink: 0,
-              }}
-            >
-              <Settings size={18} color="var(--accent-primary)" />
-              <span style={{ fontSize: '10px', fontWeight: 800 }}>Ajustes</span>
-            </button>
-          )}
-        </div>
+          <QrCode size={19} />
+          <span>Escanear QR o acercar NFC</span>
+        </button>
       </div>
 
       {/* ===================== MODALS ===================== */}

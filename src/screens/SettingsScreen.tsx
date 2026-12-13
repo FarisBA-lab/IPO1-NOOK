@@ -22,9 +22,9 @@ import {
   Laptop,
   CheckCircle2,
   VolumeX,
-  Hand,
+  Command,
 } from 'lucide-react';
-import type { Theme, ThemeFamily, ColorMode, DaltonismType, HandednessMode } from '../types';
+import type { Theme, ThemeFamily, ColorMode, DaltonismType } from '../types';
 import { Toggle } from '../components/Toggle';
 import { triggerHaptic } from '../utils/haptics';
 import { ThemeStoreModal } from '../components/ThemeStoreModal';
@@ -36,13 +36,12 @@ interface SettingsScreenProps {
   colorMode?: ColorMode;
   daltonismType?: DaltonismType;
   audioFreeMode?: boolean;
-  handednessMode?: HandednessMode;
   onThemeChange: (theme: Theme) => void;
   onColorModeChange?: (mode: ColorMode) => void;
   onThemeFamilyChange?: (family: ThemeFamily) => void;
   onDaltonismChange?: (type: DaltonismType) => void;
   onAudioFreeModeChange?: (enabled: boolean) => void;
-  onHandednessModeChange?: (mode: HandednessMode) => void;
+  onOpenCommandPalette?: () => void;
   onBack: () => void;
   onLogout: () => void;
 }
@@ -109,13 +108,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   colorMode = 'light',
   daltonismType = 'none',
   audioFreeMode = false,
-  handednessMode = 'standard',
   onThemeChange,
   onColorModeChange,
   onThemeFamilyChange,
   onDaltonismChange,
   onAudioFreeModeChange,
-  onHandednessModeChange,
+  onOpenCommandPalette,
   onBack,
   onLogout,
 }) => {
@@ -877,11 +875,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
 
-        {/* Reto 7 (Accesibilidad Auditiva) y Reto 9 (Ley de Fitts · Uso a una mano) */}
+        {/* Reto 7 (Accesibilidad Auditiva) y Reto 2 (Comandos rápidos) */}
         <div style={{ marginBottom: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Accesibilidad auditiva y ergonomía
+              Accesibilidad auditiva y comandos
             </p>
             <span
               style={{
@@ -893,7 +891,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 borderRadius: '8px',
               }}
             >
-              Retos 7 y 9
+              Retos 7 y 2
             </span>
           </div>
 
@@ -918,7 +916,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     Modo Sin Sonido (Reto 7)
                   </h4>
                   <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
-                    Muestra transcripción en notas de voz y sustituye alertas sonoras por avisos visuales claros
+                    Muestra transcripción en notas de voz y sustituye alertas sonoras por destello visual completo
                   </p>
                 </div>
               </div>
@@ -930,50 +928,39 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <div style={{ height: '1px', backgroundColor: 'rgba(120, 120, 120, 0.1)' }} />
 
-            {/* Reto 9: Ley de Fitts - Modo Una Mano */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <Hand size={18} color="var(--accent-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
+            {/* Reto 2: Estilos de Interacción (Paleta de comandos Ctrl+K) */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
+                <Command size={18} color="var(--accent-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
                 <div>
                   <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Uso a una mano · Ley de Fitts (Reto 9)
+                    Comandos rápidos · Ctrl+K (Reto 2)
                   </h4>
                   <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
-                    Acerca Ajustes, Volver y botones clave a la zona inferior del pulgar (≥ 52 px)
+                    Lanza sesiones o guarda notas desde el teclado sin navegar por menús
                   </p>
                 </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-                {([
-                  { id: 'standard', label: 'Estándar' },
-                  { id: 'right', label: 'Diestro' },
-                  { id: 'left', label: 'Zurdo' },
-                ] as const).map((opt) => {
-                  const selected = handednessMode === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic('light');
-                        onHandednessModeChange?.(opt.id);
-                      }}
-                      style={{
-                        padding: '8px 6px',
-                        borderRadius: '10px',
-                        border: selected ? 'none' : '1px solid rgba(120,120,120,0.14)',
-                        backgroundColor: selected ? 'var(--accent-primary)' : 'var(--surface-secondary)',
-                        color: selected ? 'var(--bg-main)' : 'var(--text-primary)',
-                        fontSize: '11.5px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  onOpenCommandPalette?.();
+                }}
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  backgroundColor: 'var(--surface-secondary)',
+                  color: 'var(--accent-primary)',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                Abrir
+              </button>
             </div>
           </div>
         </div>
@@ -1130,47 +1117,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <span>Cerrar sesión</span>
         </button>
       </div>
-
-      {/* Reto 9 (Ley de Fitts): Botón Volver en zona inferior del pulgar en modo una mano */}
-      {handednessMode !== 'standard' && (
-        <div
-          style={{
-            position: 'sticky',
-            bottom: 0,
-            paddingTop: '10px',
-            paddingBottom: '4px',
-            background: 'linear-gradient(180deg, transparent 0%, var(--bg-main) 30%)',
-            display: 'flex',
-            justifyContent: handednessMode === 'left' ? 'flex-start' : 'flex-end',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('light');
-              onBack();
-            }}
-            style={{
-              height: '52px',
-              padding: '0 20px',
-              borderRadius: 'var(--radius-card)',
-              backgroundColor: 'var(--accent-primary)',
-              color: 'var(--bg-main)',
-              border: 'none',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              cursor: 'pointer',
-              boxShadow: 'var(--shadow-ambient)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            <ArrowLeft size={16} />
-            <span>Volver a Inicio (Pulgar)</span>
-          </button>
-        </div>
-      )}
 
       {/* ===================== MODALS ===================== */}
       <ModalPortal>

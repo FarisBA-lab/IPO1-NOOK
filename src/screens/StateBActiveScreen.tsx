@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NookIsotype, FlipToFocusIllustration } from '../assets/vectors';
 import { ModalPortal } from '../components/ModalPortal';
-import { Volume2, VolumeX, Mic, AlertTriangle, X, LogOut, Check, Eye } from 'lucide-react';
-import type { Environment, Soundscape, HandednessMode } from '../types';
+import { Volume2, Mic, AlertTriangle, X, LogOut, Check } from 'lucide-react';
+import type { Environment, Soundscape } from '../types';
 import { audio8D } from '../utils/audio8d';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -12,7 +12,7 @@ interface StateBActiveScreenProps {
   totalSeconds?: number;
   soundscape: Soundscape;
   audioFreeMode?: boolean;
-  handednessMode?: HandednessMode;
+  onTriggerVisualMilestone?: () => void;
   onExitSession: () => void;
   onPhoneLifted: () => void;
   onFaceDownToggle: () => void;
@@ -28,7 +28,7 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
   totalSeconds = 2700, // 45:00
   soundscape,
   audioFreeMode = false,
-  handednessMode = 'standard',
+  onTriggerVisualMilestone,
   onExitSession,
   onPhoneLifted,
   onFaceDownToggle,
@@ -41,7 +41,6 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
   const [holdProgress, setHoldProgress] = useState(0);
   const [showExitConfirmModal, setShowExitConfirmModal] = useState(false);
   const [milestoneFeedback, setMilestoneFeedback] = useState<string | null>(null);
-  const [visualAlertPulse, setVisualAlertPulse] = useState(false);
   const [voiceNoteBanner, setVoiceNoteBanner] = useState(false);
   const holdIntervalRef = useRef<number | null>(null);
 
@@ -97,11 +96,8 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
 
   const handleMilestoneClick = () => {
     triggerHaptic('medium');
-    if (audioFreeMode) {
-      setVisualAlertPulse(true);
-      setMilestoneFeedback('Aviso visual (Sin sonido): Hito del 50 % alcanzado · Confirmación visual y háptica activa.');
-      setTimeout(() => setVisualAlertPulse(false), 3200);
-      setTimeout(() => setMilestoneFeedback(null), 4500);
+    if (audioFreeMode && onTriggerVisualMilestone) {
+      onTriggerVisualMilestone();
     } else {
       setMilestoneFeedback('Hito del 50%: un pulso háptico suave avisará a mitad de sesión.');
       setTimeout(() => setMilestoneFeedback(null), 3000);
@@ -210,59 +206,6 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
           </div>
         )}
 
-        {/* Reto 7: Barra de Accesibilidad Auditiva (Sin Sonido) */}
-        {audioFreeMode && (
-          <div
-            style={{
-              width: '100%',
-              backgroundColor: visualAlertPulse ? 'var(--accent-primary)' : 'var(--surface-card)',
-              color: visualAlertPulse ? 'var(--bg-main)' : 'var(--text-primary)',
-              borderRadius: '14px',
-              border: 'var(--card-border)',
-              boxShadow: 'var(--shadow-ambient)',
-              padding: '8px 12px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '8px',
-              marginBottom: '8px',
-              transition: 'all 0.25s ease',
-            }}
-            className="animate-fade-in"
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-              <VolumeX size={15} style={{ flexShrink: 0, color: visualAlertPulse ? 'var(--bg-main)' : 'var(--accent-primary)' }} />
-              <div style={{ fontSize: '11px', lineHeight: 1.25 }}>
-                <strong>Modo Sin Sonido activo</strong>
-                <div style={{ fontSize: '10px', opacity: 0.8 }}>
-                  Avisos de 50 % y fin por destello visual y texto
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleMilestoneClick}
-              style={{
-                padding: '5px 9px',
-                borderRadius: '9px',
-                border: 'none',
-                backgroundColor: visualAlertPulse ? 'var(--bg-main)' : 'var(--accent-primary)',
-                color: visualAlertPulse ? 'var(--accent-primary)' : 'var(--bg-main)',
-                fontSize: '10px',
-                fontWeight: 800,
-                cursor: 'pointer',
-                flexShrink: 0,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <Eye size={11} />
-              <span>Probar aviso</span>
-            </button>
-          </div>
-        )}
-
         {/* Circular Progress Ring */}
         <div
           style={{
@@ -271,11 +214,8 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
-            padding: audioFreeMode ? '6px 0' : '12px 0',
-            margin: audioFreeMode ? '4px 0 8px 0' : '8px 0 14px 0',
-            borderRadius: '24px',
-            boxShadow: visualAlertPulse ? '0 0 0 4px var(--accent-primary), 0 0 28px rgba(46, 107, 94, 0.35)' : 'none',
-            transition: 'box-shadow 0.25s ease',
+            padding: '12px 0',
+            margin: '8px 0 14px 0',
           }}
         >
           {/* Liquid Glass Bubble surrounding the active timer */}
@@ -447,14 +387,7 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
         </div>
 
         {/* 2 Square Physical Shortcut Cards (171 px each) */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: handednessMode === 'left' ? 'row-reverse' : 'row',
-            gap: 'var(--gap-grid)',
-            width: '100%',
-          }}
-        >
+        <div style={{ display: 'flex', gap: 'var(--gap-grid)', width: '100%' }}>
           {/* Left Square: 2x Vol + */}
           <div
             onClick={() => {

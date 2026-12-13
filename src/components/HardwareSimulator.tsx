@@ -15,9 +15,10 @@ import {
   RotateCcw,
   Laptop,
   VolumeX,
-  Hand,
+  Command,
+  BellRing,
 } from 'lucide-react';
-import type { Theme, ThemeFamily, ColorMode, DaltonismType, DeviceViewport, HandednessMode } from '../types';
+import type { Theme, ThemeFamily, ColorMode, DaltonismType, DeviceViewport } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 
 interface HardwareSimulatorProps {
@@ -27,14 +28,14 @@ interface HardwareSimulatorProps {
   daltonismType?: DaltonismType;
   deviceViewport?: DeviceViewport;
   audioFreeMode?: boolean;
-  handednessMode?: HandednessMode;
   onThemeChange: (theme: Theme) => void;
   onColorModeChange?: (mode: ColorMode) => void;
   onThemeFamilyChange?: (family: ThemeFamily) => void;
   onDaltonismChange?: (type: DaltonismType) => void;
   onDeviceViewportChange?: (vp: DeviceViewport) => void;
   onAudioFreeModeChange?: (enabled: boolean) => void;
-  onHandednessModeChange?: (mode: HandednessMode) => void;
+  onTriggerVisualAlert?: () => void;
+  onOpenCommandPalette?: () => void;
   showBezel: boolean;
   onToggleBezel: () => void;
   isFaceDown: boolean;
@@ -52,14 +53,14 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
   daltonismType = 'none',
   deviceViewport = 'mobile',
   audioFreeMode = false,
-  handednessMode = 'standard',
   onThemeChange,
   onColorModeChange,
   onThemeFamilyChange,
   onDaltonismChange,
   onDeviceViewportChange,
   onAudioFreeModeChange,
-  onHandednessModeChange,
+  onTriggerVisualAlert,
+  onOpenCommandPalette,
   showBezel,
   onToggleBezel,
   isFaceDown,
@@ -763,7 +764,7 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
               fontSize: '9.5px',
               fontWeight: 700,
             }}
-            title="Reto 7: Modo Sin Sonido (Transcripciones + avisos visuales)"
+            title="Reto 7: Modo Sin Sonido (Transcripciones + destello visual)"
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <VolumeX size={12} />
@@ -772,47 +773,63 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
             <span>{audioFreeMode ? 'ON' : 'OFF'}</span>
           </button>
 
-          {/* Reto 9: Ley de Fitts (Una mano: Estándar / Diestro / Zurdo) */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
-            <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#8FA39A', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <Hand size={10} />
-              <span>Ley de Fitts (Reto 9)</span>
-            </span>
-            <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#68B0A0' }}>
-              {handednessMode === 'standard' ? 'Estándar' : handednessMode === 'right' ? 'Diestro' : 'Zurdo'}
-            </span>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '3px' }}>
-            {([
-              { id: 'standard', label: 'Estándar' },
-              { id: 'right', label: 'Diestro' },
-              { id: 'left', label: 'Zurdo' },
-            ] as const).map((h) => {
-              const active = handednessMode === h.id;
-              return (
-                <button
-                  key={h.id}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    onHandednessModeChange?.(h.id);
-                  }}
-                  style={{
-                    padding: '4px 2px',
-                    borderRadius: '5px',
-                    backgroundColor: active ? '#68B0A0' : 'rgba(255,255,255,0.05)',
-                    color: active ? '#121816' : '#8FA39A',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: '8.5px',
-                    fontWeight: 700,
-                  }}
-                >
-                  {h.label}
-                </button>
-              );
-            })}
-          </div>
+          {audioFreeMode && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('medium');
+                onTriggerVisualAlert?.();
+              }}
+              style={{
+                width: '100%',
+                padding: '5px 8px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(104, 176, 160, 0.16)',
+                color: '#68B0A0',
+                border: '1px solid rgba(104, 176, 160, 0.4)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '5px',
+                fontSize: '9px',
+                fontWeight: 700,
+              }}
+            >
+              <BellRing size={11} />
+              <span>Simular hito 50 % (Aviso visual)</span>
+            </button>
+          )}
+
+          {/* Reto 2: Estilos de Interacción (Paleta de comandos Ctrl+K) */}
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('light');
+              onOpenCommandPalette?.();
+            }}
+            style={{
+              width: '100%',
+              padding: '6px 8px',
+              borderRadius: '6px',
+              backgroundColor: 'rgba(255,255,255,0.05)',
+              color: '#FAF9F5',
+              border: '1px solid rgba(104, 176, 160, 0.3)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: '9.5px',
+              fontWeight: 700,
+            }}
+            title="Reto 2: Paleta de comandos rápidos por teclado"
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <Command size={12} color="#68B0A0" />
+              <span>Comandos (Reto 2)</span>
+            </div>
+            <span style={{ fontSize: '8.5px', color: '#68B0A0' }}>Ctrl+K</span>
+          </button>
         </div>
 
         <button

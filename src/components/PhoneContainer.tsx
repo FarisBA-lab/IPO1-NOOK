@@ -1,6 +1,11 @@
 import React from 'react';
-import { Wifi, BatteryMedium } from 'lucide-react';
-import type { DaltonismType, DeviceViewport, HandednessMode } from '../types';
+import { Wifi, BatteryMedium, BellRing, X } from 'lucide-react';
+import type { DaltonismType, DeviceViewport } from '../types';
+
+export interface VisualAlertState {
+  title: string;
+  subtitle: string;
+}
 
 interface PhoneContainerProps {
   children: React.ReactNode;
@@ -12,7 +17,8 @@ interface PhoneContainerProps {
   theme?: string;
   deviceViewport?: DeviceViewport;
   audioFreeMode?: boolean;
-  handednessMode?: HandednessMode;
+  visualAlert?: VisualAlertState | null;
+  onDismissVisualAlert?: () => void;
 }
 
 const VIEWPORT_DIMS: Record<DeviceViewport, { w: number; h: number; bezelRadius: number; screenRadius: number }> = {
@@ -30,7 +36,8 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
   theme,
   deviceViewport = 'mobile',
   audioFreeMode = false,
-  handednessMode = 'standard',
+  visualAlert = null,
+  onDismissVisualAlert,
 }) => {
   const dims = VIEWPORT_DIMS[deviceViewport];
   return (
@@ -62,7 +69,6 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
         data-daltonism={daltonismType}
         data-viewport={deviceViewport}
         data-audio-free={audioFreeMode ? 'true' : 'false'}
-        data-hand={handednessMode}
         style={{
           width: `${dims.w}px`,
           height: `${dims.h}px`,
@@ -146,6 +152,90 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
             }}
           />
         </div>
+
+        {/* Reto 7: Aviso Visual Inconfundible de Pantalla Completa (Modo Sin Sonido) */}
+        {visualAlert && (
+          <>
+            <div
+              className="visual-alert-beacon"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 180,
+                pointerEvents: 'none',
+                borderRadius: showBezel ? `${dims.screenRadius}px` : '0',
+              }}
+            />
+            <div
+              role="alert"
+              className="animate-fade-in"
+              style={{
+                position: 'absolute',
+                top: '52px',
+                left: '16px',
+                right: '16px',
+                zIndex: 190,
+                backgroundColor: '#161C1A',
+                color: '#FAF9F5',
+                borderRadius: '18px',
+                padding: '14px 16px',
+                boxShadow: '0 16px 38px rgba(0,0,0,0.42)',
+                border: '2px solid var(--accent-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                <div
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: '12px',
+                    backgroundColor: 'var(--accent-primary)',
+                    color: '#FAF9F5',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <BellRing size={19} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '13.5px', fontWeight: 800, lineHeight: 1.2 }}>
+                    {visualAlert.title}
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#C5D3CE', marginTop: '3px', lineHeight: 1.3 }}>
+                    {visualAlert.subtitle}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onDismissVisualAlert}
+                aria-label="Cerrar aviso visual"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: '50%',
+                  border: 'none',
+                  backgroundColor: 'rgba(255,255,255,0.12)',
+                  color: '#FAF9F5',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                <X size={15} />
+              </button>
+            </div>
+          </>
+        )}
 
         {/* Face-Down Screen Dimmer / Simulated Surface Contact */}
         {isFaceDown && (

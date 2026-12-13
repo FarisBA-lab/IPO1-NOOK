@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType, DeviceViewport, HandednessMode } from './types';
-import { PhoneContainer } from './components/PhoneContainer';
+import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType, DeviceViewport } from './types';
+import { PhoneContainer, type VisualAlertState } from './components/PhoneContainer';
 import { HardwareSimulator } from './components/HardwareSimulator';
+import { CommandPaletteModal, type CommandItem } from './components/CommandPaletteModal';
 import { LoginScreen } from './screens/LoginScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -67,7 +68,8 @@ export const App: React.FC = () => {
   const [daltonismType, setDaltonismType] = useState<DaltonismType>('none');
   const [deviceViewport, setDeviceViewport] = useState<DeviceViewport>('mobile');
   const [audioFreeMode, setAudioFreeMode] = useState<boolean>(false);
-  const [handednessMode, setHandednessMode] = useState<HandednessMode>('standard');
+  const [visualAlert, setVisualAlert] = useState<VisualAlertState | null>(null);
+  const [showCommandPalette, setShowCommandPalette] = useState<boolean>(false);
   const [showBezel, setShowBezel] = useState<boolean>(true);
   const [isFaceDown, setIsFaceDown] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -185,6 +187,46 @@ export const App: React.FC = () => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  // Reto 7: Disparo de aviso visual de alta visibilidad (destello perimetral + tarjeta)
+  const triggerVisualMilestoneAlert = () => {
+    triggerHaptic('warning');
+    setVisualAlert({
+      title: 'Mitad de sesión alcanzada (50 %)',
+      subtitle: `${activeEnvironment.name} · Quedan ${Math.round(activeEnvironment.defaultDuration / 2)} min · Aviso visual sin sonido`,
+    });
+  };
+
+  // Reto 2: Atajos globales de teclado (Ctrl+K o / abre paleta de comandos rápidos)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowCommandPalette((prev) => !prev);
+        return;
+      }
+
+      if (isTyping) return;
+
+      if (e.key === '/') {
+        e.preventDefault();
+        setShowCommandPalette(true);
+      } else if (e.key === 'Escape') {
+        if (visualAlert) {
+          setVisualAlert(null);
+        } else if (showCommandPalette) {
+          setShowCommandPalette(false);
+        } else if (currentScreen === 'settings' || currentScreen === 'state-a') {
+          setCurrentScreen('home');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [currentScreen, showCommandPalette, visualAlert]);
 
   // 8D Audio manager reacting to session states & Reto 7 Audio-Free Mode
   useEffect(() => {
@@ -312,7 +354,8 @@ export const App: React.FC = () => {
         theme={theme}
         deviceViewport={deviceViewport}
         audioFreeMode={audioFreeMode}
-        handednessMode={handednessMode}
+        visualAlert={visualAlert}
+        onDismissVisualAlert={() => setVisualAlert(null)}
       >
         {currentScreen === 'login' && (
           <LoginScreen
@@ -353,7 +396,7 @@ export const App: React.FC = () => {
             }}
             onNavigateHome={() => setCurrentScreen('home')}
             audioFreeMode={audioFreeMode}
-            handednessMode={handednessMode}
+            onOpenCommandPalette={() => setShowCommandPalette(true)}
           />
         )}
 
@@ -364,7 +407,6 @@ export const App: React.FC = () => {
             colorMode={colorMode}
             daltonismType={daltonismType}
             audioFreeMode={audioFreeMode}
-            handednessMode={handednessMode}
             onThemeChange={handleThemeChange}
             onColorModeChange={handleColorModeChange}
             onThemeFamilyChange={handleThemeFamilyChange}
@@ -378,18 +420,10 @@ export const App: React.FC = () => {
             }}
             onAudioFreeModeChange={(enabled) => {
               setAudioFreeMode(enabled);
-              showToast(enabled ? 'Modo Sin Sonido activado (Transcripciones + avisos visuales)' : 'Modo Sin Sonido desactivado');
+              if (!enabled) setVisualAlert(null);
+              showToast(enabled ? 'Modo Sin Sonido activado (Transcripciones + destello visual)' : 'Modo Sin Sonido desactivado');
             }}
-            onHandednessModeChange={(mode) => {
-              setHandednessMode(mode);
-              showToast(
-                mode === 'standard'
-                  ? 'Ergonomía: Estándar'
-                  : mode === 'right'
-                  ? 'Ley de Fitts: Modo una mano (Diestro)'
-                  : 'Ley de Fitts: Modo una mano (Zurdo)'
-              );
-            }}
+            onOpenCommandPalette={() => setShowCommandPalette(true)}
             onBack={() => setCurrentScreen('home')}
             onLogout={() => setCurrentScreen('login')}
           />
@@ -453,7 +487,7 @@ export const App: React.FC = () => {
             totalSeconds={activeEnvironment.defaultDuration * 60 || 2700}
             soundscape={activeSoundscape}
             audioFreeMode={audioFreeMode}
-            handednessMode={handednessMode}
+            onTriggerVisualMilestone={triggerVisualMilestoneAlert}
             onExitSession={() => {
               showToast('Sesión finalizada con éxito');
               setCurrentScreen('home');
@@ -505,6 +539,102 @@ export const App: React.FC = () => {
           />
         )}
 
+        {/* Reto 2: Paleta de comandos rápidos por teclado (Ctrl+K) */}
+        <CommandPaletteModal
+          isOpen={showCommandPalette}
+          onClose={() => setShowCommandPalette(false)}
+          isDark={getThemeMode(theme) === 'dark'}
+          onQuickCreateNote={(noteText) => {
+            const newNote: QuickNote = {
+              id: `note-${Date.now()}`,
+              type: 'text',
+              text: noteText,
+              environment: activeEnvironment.name,
+              timestamp: 'Ahora',
+            };
+            setQuickNotes((prev) => [newNote, ...prev]);
+            showToast(`Nota guardada por comando: «${noteText}»`);
+          }}
+          commands={[
+            {
+              id: 'start-biblio',
+              label: 'Iniciar Biblioteca General (45 min)',
+              category: 'Sesión directa · Sin pasar por menús',
+              shortcut: 'Intro',
+              icon: 'play',
+              action: () => {
+                setActiveEnvironment(environments[0]);
+                setActiveSoundscape(environments[0].soundscape || 'rain');
+                setCurrentScreen('state-b');
+                showToast('Sesión iniciada desde paleta: Biblioteca General');
+              },
+            },
+            {
+              id: 'start-casa',
+              label: 'Iniciar Escritorio Casa (50 min)',
+              category: 'Sesión directa · Sin pasar por menús',
+              shortcut: '50m',
+              icon: 'play',
+              action: () => {
+                const env = environments[1] || environments[0];
+                setActiveEnvironment(env);
+                setActiveSoundscape(env.soundscape || 'whitenoise');
+                setCurrentScreen('state-b');
+                showToast(`Sesión iniciada desde paleta: ${env.name}`);
+              },
+            },
+            {
+              id: 'new-note',
+              label: 'Escribir nota rápida de texto',
+              category: 'Anotación sin penalización',
+              shortcut: 'nota:',
+              icon: 'note',
+              action: () => setCurrentScreen('state-d'),
+            },
+            {
+              id: 'toggle-audio-free',
+              label: audioFreeMode ? 'Desactivar Modo Sin Sonido' : 'Activar Modo Sin Sonido (Reto 7)',
+              category: 'Accesibilidad auditiva',
+              shortcut: 'R7',
+              icon: 'audio',
+              action: () => {
+                const next = !audioFreeMode;
+                setAudioFreeMode(next);
+                if (!next) setVisualAlert(null);
+                showToast(next ? 'Modo Sin Sonido ON' : 'Modo Sin Sonido OFF');
+              },
+            },
+            {
+              id: 'toggle-theme',
+              label: getThemeMode(theme) === 'dark' ? 'Cambiar a modo Claro' : 'Cambiar a modo Oscuro',
+              category: 'Aspecto visual',
+              shortcut: 'Tema',
+              icon: 'theme',
+              action: () => {
+                const nextMode = getThemeMode(theme) === 'dark' ? 'light' : 'dark';
+                handleColorModeChange(nextMode);
+                showToast(`Modo ${nextMode === 'dark' ? 'Oscuro' : 'Claro'} activado`);
+              },
+            },
+            {
+              id: 'open-settings',
+              label: 'Abrir Ajustes',
+              category: 'Navegación rápida',
+              shortcut: 'Config',
+              icon: 'settings',
+              action: () => setCurrentScreen('settings'),
+            },
+            {
+              id: 'go-home',
+              label: 'Volver a Inicio',
+              category: 'Navegación rápida',
+              shortcut: 'Esc',
+              icon: 'home',
+              action: () => setCurrentScreen('home'),
+            },
+          ] as CommandItem[]}
+        />
+
       </PhoneContainer>
 
       {/* Floating Hardware & Sensory Simulator Dock */}
@@ -515,7 +645,6 @@ export const App: React.FC = () => {
         daltonismType={daltonismType}
         deviceViewport={deviceViewport}
         audioFreeMode={audioFreeMode}
-        handednessMode={handednessMode}
         onThemeChange={handleThemeChange}
         onColorModeChange={handleColorModeChange}
         onThemeFamilyChange={handleThemeFamilyChange}
@@ -532,18 +661,11 @@ export const App: React.FC = () => {
         }}
         onAudioFreeModeChange={(enabled) => {
           setAudioFreeMode(enabled);
-          showToast(enabled ? 'Modo Sin Sonido ON: transcripciones y alertas visuales' : 'Modo Sin Sonido OFF');
+          if (!enabled) setVisualAlert(null);
+          showToast(enabled ? 'Modo Sin Sonido ON: transcripciones y destello visual' : 'Modo Sin Sonido OFF');
         }}
-        onHandednessModeChange={(mode) => {
-          setHandednessMode(mode);
-          showToast(
-            mode === 'standard'
-              ? 'Disposición estándar'
-              : mode === 'right'
-              ? 'Una mano (Diestro): controles en zona del pulgar derecho'
-              : 'Una mano (Zurdo): controles en zona del pulgar izquierdo'
-          );
-        }}
+        onTriggerVisualAlert={triggerVisualMilestoneAlert}
+        onOpenCommandPalette={() => setShowCommandPalette(true)}
         showBezel={showBezel}
         onToggleBezel={() => setShowBezel(!showBezel)}
         isFaceDown={isFaceDown}
