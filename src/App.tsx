@@ -270,7 +270,7 @@ export const App: React.FC = () => {
         setPhoneSynced((prev) => {
           const next = !prev;
           if (!next) setIsFaceDown(false);
-          showToast(next ? 'Atajo [F]: Móvil sincronizado (Flip-to-Focus ON)' : 'Atajo [F]: Modo independiente en Ordenador');
+          showToast(next ? 'Atajo [F]: Móvil vinculado (Flip-to-Focus, QR y NFC)' : 'Atajo [F]: Modo independiente en Ordenador');
           return next;
         });
       } else if (e.key === ',') {
@@ -421,7 +421,7 @@ export const App: React.FC = () => {
           setPhoneSynced((prev) => {
             const next = !prev;
             if (!next) setIsFaceDown(false);
-            showToast(next ? 'Móvil sincronizado: Flip-to-Focus activo en tu teléfono' : 'Modo independiente en Ordenador');
+            showToast(next ? 'Móvil vinculado: funciones móviles (Flip-to-Focus, QR y NFC) activas' : 'Modo independiente en Ordenador');
             return next;
           });
         }}
@@ -569,7 +569,7 @@ export const App: React.FC = () => {
               setPhoneSynced((prev) => {
                 const next = !prev;
                 if (!next) setIsFaceDown(false);
-                showToast(next ? 'Móvil sincronizado: Flip-to-Focus activo' : 'Modo independiente en Ordenador');
+                showToast(next ? 'Móvil vinculado: funciones móviles activas' : 'Modo independiente en Ordenador');
                 return next;
               });
             }}
@@ -727,15 +727,15 @@ export const App: React.FC = () => {
             },
             {
               id: 'toggle-phone-sync',
-              label: phoneSynced ? 'Desvincular móvil (Solo ordenador)' : 'Sincronizar móvil (Flip-to-Focus)',
-              category: 'Continuidad móvil + PC',
+              label: phoneSynced ? 'Desvincular móvil (Solo ordenador)' : 'Vincular móvil (Funciones móviles)',
+              category: 'Flip-to-Focus, QR y NFC en PC',
               shortcut: 'F',
               icon: 'home',
               action: () => {
                 setPhoneSynced((prev) => {
                   const next = !prev;
                   if (!next) setIsFaceDown(false);
-                  showToast(next ? 'Móvil sincronizado (Flip-to-Focus ON)' : 'Modo independiente en Ordenador');
+                  showToast(next ? 'Móvil vinculado (Flip-to-Focus, QR y NFC)' : 'Modo independiente en Ordenador');
                   return next;
                 });
               },

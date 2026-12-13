@@ -127,9 +127,9 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
-                title="Alternar sincronización con el móvil para usar Flip-to-Focus (Tecla F)"
+                title="Alternar vinculación con el móvil para usar funciones móviles: Flip-to-Focus, QR y NFC (Tecla F)"
               >
-                {phoneSynced ? 'Móvil sincronizado · Flip-to-Focus ON [F]' : 'Solo ordenador · Vincular móvil [F]'}
+                {phoneSynced ? 'Móvil vinculado · Funciones móviles [F]' : 'Solo ordenador · Vincular móvil [F]'}
               </button>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', opacity: 0.85 }}>

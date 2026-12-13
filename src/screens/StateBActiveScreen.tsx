@@ -396,16 +396,16 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
                   <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
                     {phoneSynced
                       ? isPhoneFaceDown
-                        ? 'Móvil sincronizado boca abajo'
-                        : 'Móvil sincronizado · Flip-to-Focus listo'
+                        ? 'Móvil vinculado boca abajo'
+                        : 'Móvil vinculado · Funciones móviles listas'
                       : 'Sesión independiente en ordenador'}
                   </h3>
                   <p style={{ fontSize: '11.5px', color: 'var(--accent-primary)', fontWeight: 700, marginTop: '2px' }}>
                     {phoneSynced
                       ? isPhoneFaceDown
-                        ? 'Teléfono bloqueado sin distracciones · Temporizador visible en PC'
-                        : 'Apoya tu móvil boca abajo para evitar distracciones mientras ves el PC'
-                      : 'Sin móvil vinculado · Puedes sincronizarlo para activar Flip-to-Focus'}
+                        ? 'Flip-to-Focus, QR y NFC activos en tu móvil · Temporizador en PC'
+                        : 'Flip-to-Focus, QR y NFC disponibles · Apoya tu móvil boca abajo'
+                      : 'Sin móvil vinculado · Vincúlalo para usar Flip-to-Focus, QR o NFC'}
                   </p>
                 </div>
               </div>
