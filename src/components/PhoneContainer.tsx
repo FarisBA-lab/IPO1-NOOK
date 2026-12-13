@@ -1,17 +1,18 @@
 import React from 'react';
 import { Wifi, BatteryMedium } from 'lucide-react';
-import type { DaltonismType, DeviceViewport } from '../types';
+import type { DaltonismType, DeviceViewport, HandednessMode } from '../types';
 
 interface PhoneContainerProps {
   children: React.ReactNode;
   showBezel?: boolean;
   isFaceDown?: boolean;
-  tiltAngle?: number;
   onPickUp?: () => void;
   activeScreen?: string;
   daltonismType?: DaltonismType;
   theme?: string;
   deviceViewport?: DeviceViewport;
+  audioFreeMode?: boolean;
+  handednessMode?: HandednessMode;
 }
 
 const VIEWPORT_DIMS: Record<DeviceViewport, { w: number; h: number; bezelRadius: number; screenRadius: number }> = {
@@ -24,11 +25,12 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
   children,
   showBezel = true,
   isFaceDown = false,
-  tiltAngle = 30,
   onPickUp,
   daltonismType = 'none',
   theme,
   deviceViewport = 'mobile',
+  audioFreeMode = false,
+  handednessMode = 'standard',
 }) => {
   const dims = VIEWPORT_DIMS[deviceViewport];
   return (
@@ -59,6 +61,8 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
         data-theme={theme}
         data-daltonism={daltonismType}
         data-viewport={deviceViewport}
+        data-audio-free={audioFreeMode ? 'true' : 'false'}
+        data-hand={handednessMode}
         style={{
           width: `${dims.w}px`,
           height: `${dims.h}px`,
@@ -188,24 +192,11 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
             <h3 style={{ fontSize: 18, fontWeight: 700, color: '#E6E4DD', marginBottom: 8 }}>
               Móvil boca abajo en reposo
             </h3>
-            <p style={{ fontSize: 13, color: '#8FA39A', maxWidth: 260, lineHeight: 1.5, marginBottom: 14 }}>
-              Pantalla apagada para eliminar distracciones. Audio 8D y controles de volumen activos.
+            <p style={{ fontSize: 13, color: '#8FA39A', maxWidth: 260, lineHeight: 1.5, marginBottom: 24 }}>
+              {audioFreeMode
+                ? 'Pantalla en reposo con modo Sin Sonido activo. Los avisos de hito y fin de sesión se mostrarán visualmente.'
+                : 'Pantalla apagada para eliminar distracciones. Audio 8D y controles de volumen activos.'}
             </p>
-            <div
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: '#A6D1C5',
-                backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid rgba(104, 176, 160, 0.35)',
-                padding: '6px 12px',
-                borderRadius: 12,
-                marginBottom: 18,
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
-              Sensor orientación β: {tiltAngle}° · Apoyado en mesa (≥ 155°)
-            </div>
             <div
               style={{
                 fontSize: 12,

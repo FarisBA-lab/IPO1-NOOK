@@ -18,8 +18,10 @@ import {
   Mic,
   Copy,
   Info,
+  VolumeX,
+  Hand,
 } from 'lucide-react';
-import type { Environment, QuickNote } from '../types';
+import type { Environment, QuickNote, HandednessMode } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 
 interface HomeScreenProps {
@@ -32,7 +34,8 @@ interface HomeScreenProps {
   onScanPhysicalTag: () => void;
   onDeleteNote: (id: string) => void;
   onNavigateHome?: () => void;
-  onOpenVoiceAssistant?: () => void;
+  audioFreeMode?: boolean;
+  handednessMode?: HandednessMode;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -45,7 +48,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onScanPhysicalTag,
   onDeleteNote,
   onNavigateHome,
-  onOpenVoiceAssistant,
+  audioFreeMode = false,
+  handednessMode = 'standard',
 }) => {
   const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
   const [selectedToolInfo, setSelectedToolInfo] = useState<{ title: string; desc: string; icon: string } | null>(null);
@@ -148,56 +152,68 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </button>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {onOpenVoiceAssistant && (
+            {audioFreeMode && (
+              <span
+                style={{
+                  padding: '5px 9px',
+                  borderRadius: '14px',
+                  backgroundColor: 'var(--surface-secondary)',
+                  color: 'var(--accent-primary)',
+                  fontSize: '10.5px',
+                  fontWeight: 800,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <VolumeX size={12} />
+                <span>Sin sonido</span>
+              </span>
+            )}
+            {handednessMode === 'standard' ? (
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic('light');
-                  onOpenVoiceAssistant();
+                  onNavigateSettings();
                 }}
-                title="Acceso por Voz (STT + TTS · Reto 12)"
-                aria-label="Acceso por Voz"
                 style={{
-                  width: 36,
-                  height: 36,
+                  padding: '8px 14px',
                   backgroundColor: 'var(--surface-card)',
                   border: 'var(--card-border)',
-                  borderRadius: '50%',
+                  borderRadius: '20px',
                   boxShadow: 'var(--shadow-ambient)',
-                  color: 'var(--accent-primary)',
+                  color: 'var(--text-primary)',
+                  fontSize: '13px',
+                  fontWeight: 700,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
+                  gap: '6px',
                 }}
               >
-                <Mic size={16} />
+                <Settings size={15} />
+                <span>Ajustes</span>
               </button>
+            ) : (
+              <span
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: '16px',
+                  backgroundColor: 'var(--surface-secondary)',
+                  color: 'var(--accent-primary)',
+                  fontSize: '10.5px',
+                  fontWeight: 800,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+                title="Controles desplazados a la zona inferior del pulgar (Ley de Fitts)"
+              >
+                <Hand size={12} />
+                <span>{handednessMode === 'right' ? '1 mano · Diestro' : '1 mano · Zurdo'}</span>
+              </span>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('light');
-                onNavigateSettings();
-              }}
-              style={{
-                padding: '8px 14px',
-                backgroundColor: 'var(--surface-card)',
-                border: 'var(--card-border)',
-                borderRadius: '20px',
-                boxShadow: 'var(--shadow-ambient)',
-                color: 'var(--text-primary)',
-                fontSize: '13px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <Settings size={15} />
-              <span>Ajustes</span>
-            </button>
           </div>
         </div>
 
@@ -399,8 +415,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </div>
             </div>
 
-            {/* Row of 2 Parallel Squares (171 px each) */}
-            <div style={{ display: 'flex', gap: 'var(--gap-grid)', width: '100%' }}>
+            {/* Row of 2 Parallel Squares (171 px each) - mirrors in left-hand mode (Reto 9) */}
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: handednessMode === 'left' ? 'row-reverse' : 'row',
+                gap: 'var(--gap-grid)',
+                width: '100%',
+              }}
+            >
               {/* Left Square: Second Environment */}
               <div
                 className="home-square-card"
@@ -523,7 +546,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               Notas rápidas recientes
             </h2>
             <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--accent-primary)' }}>
-              Voz y teclado
+              {audioFreeMode ? 'Transcripción visible' : 'Voz y teclado'}
             </span>
           </div>
 
@@ -554,18 +577,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     backgroundColor: 'var(--surface-card)',
                     borderRadius: '18px',
                     boxShadow: 'var(--shadow-ambient)',
-                    border: 'var(--card-border)',
+                    border: audioFreeMode ? '1.5px solid var(--accent-primary)' : 'var(--card-border)',
                     padding: '12px 14px',
                     display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '12px',
+                    flexDirection: 'column',
+                    gap: '8px',
                     transition: 'all 0.2s ease',
                     cursor: 'pointer',
                   }}
                 >
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: handednessMode === 'left' ? 'row-reverse' : 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                      width: '100%',
+                    }}
+                  >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
-                    {note.type === 'voice' ? (
+                    {note.type === 'voice' && !audioFreeMode ? (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -602,6 +634,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                           justifyContent: 'center',
                           flexShrink: 0,
                         }}
+                        title={audioFreeMode ? 'Transcripción escrita activa (Modo Sin Sonido)' : 'Nota de texto'}
                       >
                         <FileText size={16} />
                       </div>
@@ -621,7 +654,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         {note.title || note.text}
                       </p>
                       <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                        {note.environment} · {note.type === 'voice' ? `Audio ${note.duration || '0:09 s'}` : 'Nota de texto'}
+                        {note.environment} ·{' '}
+                        {audioFreeMode
+                          ? 'Transcripción escrita · Sin audio'
+                          : note.type === 'voice'
+                          ? `Audio ${note.duration || '0:09 s'}`
+                          : 'Nota de texto'}
                       </p>
                     </div>
                   </div>
@@ -634,7 +672,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       onDeleteNote(note.id);
                     }}
                     style={{
-                      padding: '6px 14px',
+                      padding: handednessMode === 'standard' ? '6px 14px' : '10px 14px',
+                      minHeight: handednessMode === 'standard' ? 'auto' : '40px',
                       borderRadius: '12px',
                       backgroundColor: 'var(--surface-secondary)',
                       color: 'var(--accent-primary)',
@@ -651,6 +690,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <Check size={13} strokeWidth={2.5} />
                     Listo
                   </button>
+                  </div>
+
+                  {/* Reto 7: Transcripción automática visible en Modo Sin Sonido */}
+                  {audioFreeMode && (
+                    <div
+                      style={{
+                        backgroundColor: 'var(--surface-secondary)',
+                        borderRadius: '10px',
+                        padding: '7px 10px',
+                        fontSize: '11.5px',
+                        lineHeight: 1.35,
+                        color: 'var(--text-primary)',
+                        borderLeft: '3px solid var(--accent-primary)',
+                      }}
+                    >
+                      <span style={{ fontWeight: 800, color: 'var(--accent-primary)' }}>Transcripción: </span>
+                      <span>«{note.transcript || note.text || note.title}»</span>
+                    </div>
+                  )}
                 </div>
               ))
             )}
@@ -659,35 +717,89 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </div>
 
-      {/* Thumb Zone Fixed Button */}
-      <div className="home-cta-bar" style={{ paddingTop: '16px', width: '100%' }}>
-        <button
-          type="button"
-          className="home-cta-btn"
-          onClick={() => {
-            triggerHaptic('medium');
-            onScanPhysicalTag();
-          }}
+      {/* Thumb Zone Fixed Bar (Adapts to Reto 9 Fitts's Law: Standard / Right / Left) */}
+      <div className="home-cta-bar" style={{ paddingTop: '14px', width: '100%' }}>
+        {handednessMode !== 'standard' && (
+          <div
+            style={{
+              fontSize: '10px',
+              fontWeight: 800,
+              color: 'var(--accent-primary)',
+              marginBottom: '6px',
+              textAlign: handednessMode === 'left' ? 'left' : 'right',
+              letterSpacing: '0.02em',
+            }}
+          >
+            Zona del pulgar ({handednessMode === 'right' ? 'Diestro' : 'Zurdo'}) · Botones ≥ 52 px (Ley de Fitts)
+          </div>
+        )}
+        <div
           style={{
-            width: '100%',
-            height: '56px',
-            backgroundColor: 'var(--accent-primary)',
-            color: 'var(--bg-main)',
-            borderRadius: 'var(--radius-card)',
-            border: 'none',
-            fontSize: '15px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            boxShadow: 'var(--shadow-ambient)',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            flexDirection: handednessMode === 'left' ? 'row-reverse' : 'row',
             gap: '10px',
+            width: '100%',
           }}
         >
-          <QrCode size={19} />
-          <span>Escanear QR o acercar NFC</span>
-        </button>
+          <button
+            type="button"
+            className="home-cta-btn"
+            onClick={() => {
+              triggerHaptic('medium');
+              onScanPhysicalTag();
+            }}
+            style={{
+              flex: 1,
+              height: '56px',
+              backgroundColor: 'var(--accent-primary)',
+              color: 'var(--bg-main)',
+              borderRadius: 'var(--radius-card)',
+              border: 'none',
+              fontSize: '15px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              boxShadow: 'var(--shadow-ambient)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '10px',
+            }}
+          >
+            <QrCode size={19} />
+            <span>Escanear QR o acercar NFC</span>
+          </button>
+
+          {handednessMode !== 'standard' && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                onNavigateSettings();
+              }}
+              aria-label="Abrir Ajustes en zona del pulgar"
+              title="Ajustes (Zona del pulgar · Ley de Fitts)"
+              style={{
+                width: '72px',
+                height: '56px',
+                backgroundColor: 'var(--surface-card)',
+                color: 'var(--text-primary)',
+                borderRadius: 'var(--radius-card)',
+                border: '1.5px solid var(--accent-primary)',
+                boxShadow: 'var(--shadow-ambient)',
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '2px',
+                flexShrink: 0,
+              }}
+            >
+              <Settings size={18} color="var(--accent-primary)" />
+              <span style={{ fontSize: '10px', fontWeight: 800 }}>Ajustes</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* ===================== MODALS ===================== */}

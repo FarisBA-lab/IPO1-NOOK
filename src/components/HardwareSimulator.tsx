@@ -14,8 +14,10 @@ import {
   GripVertical,
   RotateCcw,
   Laptop,
+  VolumeX,
+  Hand,
 } from 'lucide-react';
-import type { Theme, ThemeFamily, ColorMode, DaltonismType, DeviceViewport } from '../types';
+import type { Theme, ThemeFamily, ColorMode, DaltonismType, DeviceViewport, HandednessMode } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 
 interface HardwareSimulatorProps {
@@ -24,14 +26,15 @@ interface HardwareSimulatorProps {
   colorMode?: ColorMode;
   daltonismType?: DaltonismType;
   deviceViewport?: DeviceViewport;
-  tiltAngle?: number;
+  audioFreeMode?: boolean;
+  handednessMode?: HandednessMode;
   onThemeChange: (theme: Theme) => void;
   onColorModeChange?: (mode: ColorMode) => void;
   onThemeFamilyChange?: (family: ThemeFamily) => void;
   onDaltonismChange?: (type: DaltonismType) => void;
   onDeviceViewportChange?: (vp: DeviceViewport) => void;
-  onTiltAngleChange?: (deg: number) => void;
-  onOpenVoiceAssistant?: () => void;
+  onAudioFreeModeChange?: (enabled: boolean) => void;
+  onHandednessModeChange?: (mode: HandednessMode) => void;
   showBezel: boolean;
   onToggleBezel: () => void;
   isFaceDown: boolean;
@@ -48,14 +51,15 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
   colorMode = 'light',
   daltonismType = 'none',
   deviceViewport = 'mobile',
-  tiltAngle = 30,
+  audioFreeMode = false,
+  handednessMode = 'standard',
   onThemeChange,
   onColorModeChange,
   onThemeFamilyChange,
   onDaltonismChange,
   onDeviceViewportChange,
-  onTiltAngleChange,
-  onOpenVoiceAssistant,
+  onAudioFreeModeChange,
+  onHandednessModeChange,
   showBezel,
   onToggleBezel,
   isFaceDown,
@@ -481,28 +485,6 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
             </span>
           </div>
         </button>
-
-        {/* Reto 11: Acelerómetro / Giroscopio (Ángulo β con histéresis) */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', padding: '6px 8px', borderRadius: '9px', backgroundColor: 'rgba(255,255,255,0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#8FA39A' }}>
-              Sensor Orientación β (R11)
-            </span>
-            <span style={{ fontSize: '8.5px', fontWeight: 800, color: tiltAngle >= 155 ? '#F0A85D' : '#68B0A0' }}>
-              {tiltAngle}° {tiltAngle >= 155 ? '· Mesa' : tiltAngle >= 130 ? '· Histéresis' : '· Mano'}
-            </span>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={180}
-            step={5}
-            value={tiltAngle}
-            onChange={(e) => onTiltAngleChange?.(Number(e.target.value))}
-            aria-label="Ángulo de inclinación beta del acelerómetro en grados"
-            style={{ width: '100%', accentColor: isFaceDown ? '#D9822B' : '#68B0A0', cursor: 'pointer', height: '4px' }}
-          />
-        </div>
       </div>
 
       {/* Sección 3: Botones Físicos de Volumen */}
@@ -713,43 +695,16 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
           </div>
         </div>
 
-        {/* Ordenador e Interacción: Reto 12 (Voz STT+TTS) y Reto 15 (Pantallas) */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '6px' }}>
+        {/* Ordenador e Interacción: Reto 15 (Pantallas), Reto 7 (Sin Sonido) y Reto 9 (Ley de Fitts) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '6px' }}>
           <span style={{ fontSize: '9px', fontWeight: 800, color: '#8FA39A', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Ordenador e Interacción
           </span>
 
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('light');
-              onOpenVoiceAssistant?.();
-            }}
-            style={{
-              width: '100%',
-              padding: '6px 8px',
-              borderRadius: '6px',
-              backgroundColor: 'rgba(104, 176, 160, 0.16)',
-              color: '#FAF9F5',
-              border: '1px solid rgba(104, 176, 160, 0.35)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '5px',
-              fontSize: '10px',
-              fontWeight: 700,
-            }}
-            title="Reto 12: Acceso por Voz (Speech-to-Text + Text-to-Speech)"
-          >
-            <Mic size={12} color="#68B0A0" />
-            <span>Acceso por Voz STT+TTS (R12)</span>
-          </button>
-
           {/* Reto 15: Multi-device Responsive Viewport */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#8FA39A' }}>
-              Pantalla (R15)
+              Pantalla (Reto 15)
             </span>
             <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#68B0A0' }}>
               {deviceViewport === 'compact' ? '320×640' : deviceViewport === 'tablet' ? '760×600' : '402×874'}
@@ -782,6 +737,78 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
                   }}
                 >
                   {vp.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Reto 7: Accesibilidad sin sonido */}
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('light');
+              onAudioFreeModeChange?.(!audioFreeMode);
+            }}
+            style={{
+              width: '100%',
+              padding: '6px 8px',
+              borderRadius: '6px',
+              backgroundColor: audioFreeMode ? '#68B0A0' : 'rgba(255,255,255,0.05)',
+              color: audioFreeMode ? '#121816' : '#FAF9F5',
+              border: audioFreeMode ? 'none' : '1px solid rgba(104, 176, 160, 0.3)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: '9.5px',
+              fontWeight: 700,
+            }}
+            title="Reto 7: Modo Sin Sonido (Transcripciones + avisos visuales)"
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <VolumeX size={12} />
+              <span>Sin Sonido (Reto 7)</span>
+            </div>
+            <span>{audioFreeMode ? 'ON' : 'OFF'}</span>
+          </button>
+
+          {/* Reto 9: Ley de Fitts (Una mano: Estándar / Diestro / Zurdo) */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
+            <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#8FA39A', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <Hand size={10} />
+              <span>Ley de Fitts (Reto 9)</span>
+            </span>
+            <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#68B0A0' }}>
+              {handednessMode === 'standard' ? 'Estándar' : handednessMode === 'right' ? 'Diestro' : 'Zurdo'}
+            </span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '3px' }}>
+            {([
+              { id: 'standard', label: 'Estándar' },
+              { id: 'right', label: 'Diestro' },
+              { id: 'left', label: 'Zurdo' },
+            ] as const).map((h) => {
+              const active = handednessMode === h.id;
+              return (
+                <button
+                  key={h.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    onHandednessModeChange?.(h.id);
+                  }}
+                  style={{
+                    padding: '4px 2px',
+                    borderRadius: '5px',
+                    backgroundColor: active ? '#68B0A0' : 'rgba(255,255,255,0.05)',
+                    color: active ? '#121816' : '#8FA39A',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '8.5px',
+                    fontWeight: 700,
+                  }}
+                >
+                  {h.label}
                 </button>
               );
             })}

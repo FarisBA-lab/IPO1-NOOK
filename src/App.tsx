@@ -1,9 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
-import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType, DeviceViewport, SocialContext } from './types';
+import React, { useState, useEffect } from 'react';
+import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType, DeviceViewport, HandednessMode } from './types';
 import { PhoneContainer } from './components/PhoneContainer';
 import { HardwareSimulator } from './components/HardwareSimulator';
-import { VoiceAssistantModal } from './components/VoiceAssistantModal';
-import type { ParsedVoiceCommand } from './utils/voiceEngine';
 import { LoginScreen } from './screens/LoginScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -68,9 +66,8 @@ export const App: React.FC = () => {
   const [theme, setTheme] = useState<Theme>('light');
   const [daltonismType, setDaltonismType] = useState<DaltonismType>('none');
   const [deviceViewport, setDeviceViewport] = useState<DeviceViewport>('mobile');
-  const [tiltAngle, setTiltAngle] = useState<number>(30);
-  const [socialContext, setSocialContext] = useState<SocialContext>('private');
-  const [showVoiceModal, setShowVoiceModal] = useState<boolean>(false);
+  const [audioFreeMode, setAudioFreeMode] = useState<boolean>(false);
+  const [handednessMode, setHandednessMode] = useState<HandednessMode>('standard');
   const [showBezel, setShowBezel] = useState<boolean>(true);
   const [isFaceDown, setIsFaceDown] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -152,12 +149,13 @@ export const App: React.FC = () => {
   const [editingEnvironment, setEditingEnvironment] = useState<Environment | null>(null);
   const [activeSoundscape, setActiveSoundscape] = useState<Soundscape>('rain');
 
-  // Initial recent notes from Figma Page 2
+  // Initial recent notes from Figma Page 2 (with written transcripts for Reto 7 Audio-Free Mode)
   const [quickNotes, setQuickNotes] = useState<QuickNote[]>([
     {
       id: 'note-1',
       type: 'voice',
       title: 'Repasar tema de leyes de la Gestalt',
+      transcript: 'Repasar proximidad, semejanza y cierre del Tema 2 antes del parcial del jueves.',
       duration: '0:09 s',
       environment: 'Biblioteca General',
       timestamp: 'Hoy',
@@ -166,6 +164,7 @@ export const App: React.FC = () => {
       id: 'note-2',
       type: 'voice',
       title: 'Imprimir pegatina QR para escritorio',
+      transcript: 'Colocar el código QR junto al flexo de casa para entrar directo a estudiar.',
       duration: '0:14 s',
       environment: 'Escritorio Habitación',
       timestamp: 'Hoy',
@@ -187,52 +186,14 @@ export const App: React.FC = () => {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Reto 11: Real DeviceOrientationEvent (Accelerometer / Gyroscope β angle) with hysteresis
-  const applyTiltSensorReading = (deg: number) => {
-    setTiltAngle(deg);
-    if (!isFaceDown && deg >= 155) {
-      setIsFaceDown(true);
-      triggerHaptic('medium');
-      if (currentScreen === 'state-a' || currentScreen === 'state-c') {
-        setCurrentScreen('state-b');
-      }
-      showToast(`Sensor β=${deg}°: Móvil boca abajo (Flip-to-Focus)`);
-    } else if (isFaceDown && deg < 130) {
-      setIsFaceDown(false);
-      triggerHaptic('warning');
-      if (currentScreen === 'state-b') {
-        setCurrentScreen('state-c');
-      }
-      showToast(`Sensor β=${deg}°: Móvil levantado`);
-    }
-  };
-
-  const tiltHandlerRef = useRef(applyTiltSensorReading);
+  // 8D Audio manager reacting to session states & Reto 7 Audio-Free Mode
   useEffect(() => {
-    tiltHandlerRef.current = applyTiltSensorReading;
-  });
-
-  useEffect(() => {
-    const onOrientation = (ev: DeviceOrientationEvent) => {
-      if (typeof ev.beta === 'number') {
-        const absBeta = Math.min(180, Math.round(Math.abs(ev.beta)));
-        tiltHandlerRef.current(absBeta);
-      }
-    };
-    window.addEventListener('deviceorientation', onOrientation);
-    return () => window.removeEventListener('deviceorientation', onOrientation);
-  }, []);
-
-  // 8D Audio manager reacting to session states
-  useEffect(() => {
-    if (currentScreen === 'state-b') {
+    if (currentScreen === 'state-b' && !audioFreeMode) {
       audio8D.play(activeSoundscape);
-    } else if (currentScreen === 'state-c' || currentScreen === 'state-d') {
-      audio8D.pause();
     } else {
       audio8D.pause();
     }
-  }, [currentScreen, activeSoundscape]);
+  }, [currentScreen, activeSoundscape, audioFreeMode]);
 
   // Handle hardware actions
   const handleSimulateNfcTap = () => {
@@ -345,15 +306,13 @@ export const App: React.FC = () => {
       <PhoneContainer
         showBezel={showBezel}
         isFaceDown={isFaceDown}
-        tiltAngle={tiltAngle}
-        onPickUp={() => {
-          setTiltAngle(30);
-          handleToggleFaceDown();
-        }}
+        onPickUp={handleToggleFaceDown}
         activeScreen={currentScreen}
         daltonismType={daltonismType}
         theme={theme}
         deviceViewport={deviceViewport}
+        audioFreeMode={audioFreeMode}
+        handednessMode={handednessMode}
       >
         {currentScreen === 'login' && (
           <LoginScreen
@@ -393,7 +352,8 @@ export const App: React.FC = () => {
               showToast('Nota archivada');
             }}
             onNavigateHome={() => setCurrentScreen('home')}
-            onOpenVoiceAssistant={() => setShowVoiceModal(true)}
+            audioFreeMode={audioFreeMode}
+            handednessMode={handednessMode}
           />
         )}
 
@@ -403,6 +363,8 @@ export const App: React.FC = () => {
             themeFamily={themeFamily}
             colorMode={colorMode}
             daltonismType={daltonismType}
+            audioFreeMode={audioFreeMode}
+            handednessMode={handednessMode}
             onThemeChange={handleThemeChange}
             onColorModeChange={handleColorModeChange}
             onThemeFamilyChange={handleThemeFamilyChange}
@@ -412,6 +374,20 @@ export const App: React.FC = () => {
                 newDaltonism === 'none'
                   ? 'Perfil visual: Default'
                   : `Perfil visual: Adaptado a ${newDaltonism}`
+              );
+            }}
+            onAudioFreeModeChange={(enabled) => {
+              setAudioFreeMode(enabled);
+              showToast(enabled ? 'Modo Sin Sonido activado (Transcripciones + avisos visuales)' : 'Modo Sin Sonido desactivado');
+            }}
+            onHandednessModeChange={(mode) => {
+              setHandednessMode(mode);
+              showToast(
+                mode === 'standard'
+                  ? 'Ergonomía: Estándar'
+                  : mode === 'right'
+                  ? 'Ley de Fitts: Modo una mano (Diestro)'
+                  : 'Ley de Fitts: Modo una mano (Zurdo)'
               );
             }}
             onBack={() => setCurrentScreen('home')}
@@ -476,7 +452,8 @@ export const App: React.FC = () => {
             initialSeconds={2600}
             totalSeconds={activeEnvironment.defaultDuration * 60 || 2700}
             soundscape={activeSoundscape}
-            tiltAngle={tiltAngle}
+            audioFreeMode={audioFreeMode}
+            handednessMode={handednessMode}
             onExitSession={() => {
               showToast('Sesión finalizada con éxito');
               setCurrentScreen('home');
@@ -527,46 +504,6 @@ export const App: React.FC = () => {
             onCancel={() => setCurrentScreen('state-b')}
           />
         )}
-        {/* Reto 12: Acceso por Voz (STT + TTS) Modal */}
-        <VoiceAssistantModal
-          isOpen={showVoiceModal}
-          onClose={() => setShowVoiceModal(false)}
-          socialContext={socialContext}
-          onSocialContextChange={setSocialContext}
-          isSessionActive={currentScreen === 'state-b' || currentScreen === 'state-c'}
-          activeEnvironmentName={activeEnvironment.name}
-          activeDurationMinutes={activeEnvironment.defaultDuration}
-          onExecuteCommand={(cmd: ParsedVoiceCommand) => {
-            if (cmd.intent === 'quick_note' && cmd.noteText) {
-              const newNote: QuickNote = {
-                id: `note-${Date.now()}`,
-                type: 'voice',
-                title: cmd.noteText,
-                duration: 'STT Voz',
-                environment: activeEnvironment.name,
-                timestamp: 'Ahora',
-              };
-              setQuickNotes((prev) => [newNote, ...prev]);
-              showToast(`Nota por voz guardada: «${cmd.noteText}»`);
-            } else if (cmd.intent === 'start_session') {
-              const found = environments.find((e) => e.name === cmd.environmentHint) || environments[0];
-              const updatedEnv = { ...found, defaultDuration: cmd.durationMinutes || found.defaultDuration };
-              setActiveEnvironment(updatedEnv);
-              setActiveSoundscape(updatedEnv.soundscape || 'rain');
-              setCurrentScreen('state-b');
-              showToast(`Sesión iniciada por voz: ${updatedEnv.name} (${updatedEnv.defaultDuration} min)`);
-              window.setTimeout(() => setShowVoiceModal(false), 650);
-            } else if (cmd.intent === 'next_sound') {
-              handleSimulateVolPlusDouble();
-            } else if (cmd.intent === 'toggle_theme' && cmd.themeTarget) {
-              handleColorModeChange(cmd.themeTarget);
-              showToast(`Tema cambiado por voz a ${cmd.themeTarget === 'dark' ? 'Oscuro' : 'Claro'}`);
-            } else if (cmd.intent === 'pause_or_stop') {
-              setCurrentScreen('home');
-              showToast('Sesión finalizada por voz sin penalizaciones');
-            }
-          }}
-        />
 
       </PhoneContainer>
 
@@ -577,7 +514,8 @@ export const App: React.FC = () => {
         colorMode={colorMode}
         daltonismType={daltonismType}
         deviceViewport={deviceViewport}
-        tiltAngle={tiltAngle}
+        audioFreeMode={audioFreeMode}
+        handednessMode={handednessMode}
         onThemeChange={handleThemeChange}
         onColorModeChange={handleColorModeChange}
         onThemeFamilyChange={handleThemeFamilyChange}
@@ -592,15 +530,24 @@ export const App: React.FC = () => {
               : 'Modo Smartphone estándar (402×874 px)'
           );
         }}
-        onTiltAngleChange={applyTiltSensorReading}
-        onOpenVoiceAssistant={() => setShowVoiceModal(true)}
+        onAudioFreeModeChange={(enabled) => {
+          setAudioFreeMode(enabled);
+          showToast(enabled ? 'Modo Sin Sonido ON: transcripciones y alertas visuales' : 'Modo Sin Sonido OFF');
+        }}
+        onHandednessModeChange={(mode) => {
+          setHandednessMode(mode);
+          showToast(
+            mode === 'standard'
+              ? 'Disposición estándar'
+              : mode === 'right'
+              ? 'Una mano (Diestro): controles en zona del pulgar derecho'
+              : 'Una mano (Zurdo): controles en zona del pulgar izquierdo'
+          );
+        }}
         showBezel={showBezel}
         onToggleBezel={() => setShowBezel(!showBezel)}
         isFaceDown={isFaceDown}
-        onToggleFaceDown={() => {
-          setTiltAngle(isFaceDown ? 30 : 180);
-          handleToggleFaceDown();
-        }}
+        onToggleFaceDown={handleToggleFaceDown}
         onSimulateNfcTap={handleSimulateNfcTap}
         onSimulateQrScan={handleSimulateQrScan}
         onSimulateVolPlusDouble={handleSimulateVolPlusDouble}

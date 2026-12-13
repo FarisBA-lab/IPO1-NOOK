@@ -27,7 +27,7 @@ export type ThemeFamily = 'nook' | 'glass' | 'wood' | 'mist' | 'sepia';
 export type ColorMode = 'light' | 'dark' | 'system';
 export type DaltonismType = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia' | 'achromatopsia';
 export type DeviceViewport = 'compact' | 'mobile' | 'tablet';
-export type SocialContext = 'private' | 'library';
+export type HandednessMode = 'standard' | 'right' | 'left';
 
 export type Soundscape = 'rain' | 'whitenoise' | 'forest' | 'cafe';
 
@@ -36,6 +36,7 @@ export interface QuickNote {
   type: 'voice' | 'text';
   title?: string;
   text?: string;
+  transcript?: string;
   duration?: string;
   environment: string;
   timestamp: string;
