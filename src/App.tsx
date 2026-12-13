@@ -197,13 +197,14 @@ export const App: React.FC = () => {
     });
   };
 
-  // Reto 2: Atajos globales de teclado (Ctrl+K o / abre paleta de comandos rápidos)
+  // Reto 2: Atajos globales de teclado activos solo en Tablet y Ordenador (donde hay teclado)
   useEffect(() => {
+    const supportsKeyboard = deviceViewport === 'tablet' || deviceViewport === 'desktop';
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
 
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if (supportsKeyboard && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setShowCommandPalette((prev) => !prev);
         return;
@@ -211,7 +212,7 @@ export const App: React.FC = () => {
 
       if (isTyping) return;
 
-      if (e.key === '/') {
+      if (supportsKeyboard && e.key === '/') {
         e.preventDefault();
         setShowCommandPalette(true);
       } else if (e.key === 'Escape') {
@@ -226,7 +227,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentScreen, showCommandPalette, visualAlert]);
+  }, [currentScreen, showCommandPalette, visualAlert, deviceViewport]);
 
   // 8D Audio manager reacting to session states & Reto 7 Audio-Free Mode
   useEffect(() => {
@@ -347,7 +348,7 @@ export const App: React.FC = () => {
       {/* Main Responsive Screen Container (Compact 320px / Mobile 402px / Tablet 760px) */}
       <PhoneContainer
         showBezel={showBezel}
-        isFaceDown={isFaceDown}
+        isFaceDown={deviceViewport === 'desktop' ? false : isFaceDown}
         onPickUp={handleToggleFaceDown}
         activeScreen={currentScreen}
         daltonismType={daltonismType}
@@ -396,6 +397,7 @@ export const App: React.FC = () => {
             }}
             onNavigateHome={() => setCurrentScreen('home')}
             audioFreeMode={audioFreeMode}
+            deviceViewport={deviceViewport}
             onOpenCommandPalette={() => setShowCommandPalette(true)}
           />
         )}
@@ -407,6 +409,7 @@ export const App: React.FC = () => {
             colorMode={colorMode}
             daltonismType={daltonismType}
             audioFreeMode={audioFreeMode}
+            deviceViewport={deviceViewport}
             onThemeChange={handleThemeChange}
             onColorModeChange={handleColorModeChange}
             onThemeFamilyChange={handleThemeFamilyChange}
@@ -487,7 +490,9 @@ export const App: React.FC = () => {
             totalSeconds={activeEnvironment.defaultDuration * 60 || 2700}
             soundscape={activeSoundscape}
             audioFreeMode={audioFreeMode}
+            deviceViewport={deviceViewport}
             onTriggerVisualMilestone={triggerVisualMilestoneAlert}
+            onOpenCommandPalette={() => setShowCommandPalette(true)}
             onExitSession={() => {
               showToast('Sesión finalizada con éxito');
               setCurrentScreen('home');
@@ -584,6 +589,28 @@ export const App: React.FC = () => {
               },
             },
             {
+              id: 'start-esiiab',
+              label: 'Iniciar Sala de Estudio ESIIAB (45 min)',
+              category: 'Sesión directa · Sin pasar por menús',
+              shortcut: '45m',
+              icon: 'play',
+              action: () => {
+                const env = environments[2] || environments[0];
+                setActiveEnvironment(env);
+                setActiveSoundscape(env.soundscape || 'forest');
+                setCurrentScreen('state-b');
+                showToast(`Sesión iniciada desde paleta: ${env.name}`);
+              },
+            },
+            {
+              id: 'next-sound',
+              label: 'Cambiar paisaje de Audio 8D',
+              category: 'Control de ambiente',
+              shortcut: '8D',
+              icon: 'audio',
+              action: () => handleSimulateVolPlusDouble(),
+            },
+            {
               id: 'new-note',
               label: 'Escribir nota rápida de texto',
               category: 'Anotación sin penalización',
@@ -651,11 +678,19 @@ export const App: React.FC = () => {
         onDaltonismChange={setDaltonismType}
         onDeviceViewportChange={(vp) => {
           setDeviceViewport(vp);
+          if (vp === 'compact' || vp === 'mobile') {
+            setShowCommandPalette(false);
+          }
+          if (vp === 'desktop') {
+            setIsFaceDown(false);
+          }
           showToast(
             vp === 'compact'
               ? 'Pantalla compacta (320×640 px)'
               : vp === 'tablet'
-              ? 'Modo Tablet 2 columnas (760×600 px)'
+              ? 'Modo Tablet 2 columnas (760×600 px · Ctrl+K activo)'
+              : vp === 'desktop'
+              ? 'Modo Ordenador / Monitor secundario (940×620 px · Ctrl+K activo)'
               : 'Modo Smartphone estándar (402×874 px)'
           );
         }}
@@ -665,7 +700,14 @@ export const App: React.FC = () => {
           showToast(enabled ? 'Modo Sin Sonido ON: transcripciones y destello visual' : 'Modo Sin Sonido OFF');
         }}
         onTriggerVisualAlert={triggerVisualMilestoneAlert}
-        onOpenCommandPalette={() => setShowCommandPalette(true)}
+        onOpenCommandPalette={() => {
+          if (deviceViewport === 'compact' || deviceViewport === 'mobile') {
+            setDeviceViewport('desktop');
+            setIsFaceDown(false);
+            showToast('Cambiado a Ordenador (940×620 px) para usar comandos Ctrl+K');
+          }
+          setShowCommandPalette(true);
+        }}
         showBezel={showBezel}
         onToggleBezel={() => setShowBezel(!showBezel)}
         isFaceDown={isFaceDown}

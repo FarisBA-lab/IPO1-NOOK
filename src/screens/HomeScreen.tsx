@@ -21,7 +21,7 @@ import {
   VolumeX,
   Command,
 } from 'lucide-react';
-import type { Environment, QuickNote } from '../types';
+import type { Environment, QuickNote, DeviceViewport } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 
 interface HomeScreenProps {
@@ -35,6 +35,7 @@ interface HomeScreenProps {
   onDeleteNote: (id: string) => void;
   onNavigateHome?: () => void;
   audioFreeMode?: boolean;
+  deviceViewport?: DeviceViewport;
   onOpenCommandPalette?: () => void;
 }
 
@@ -49,8 +50,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onDeleteNote,
   onNavigateHome,
   audioFreeMode = false,
+  deviceViewport = 'mobile',
   onOpenCommandPalette,
 }) => {
+  const supportsKeyboardCommands = deviceViewport === 'tablet' || deviceViewport === 'desktop';
   const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
   const [selectedToolInfo, setSelectedToolInfo] = useState<{ title: string; desc: string; icon: string } | null>(null);
   const [selectedNoteDetail, setSelectedNoteDetail] = useState<QuickNote | null>(null);
@@ -170,7 +173,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <span>Sin sonido</span>
               </span>
             )}
-            {onOpenCommandPalette && (
+            {supportsKeyboardCommands && onOpenCommandPalette && (
               <button
                 type="button"
                 onClick={() => {
@@ -741,7 +744,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           }}
         >
           <QrCode size={19} />
-          <span>Escanear QR o acercar NFC</span>
+          <span>
+            {deviceViewport === 'desktop'
+              ? 'Sincronizar sesión con móvil (QR / NFC)'
+              : 'Escanear QR o acercar NFC'}
+          </span>
         </button>
       </div>
 

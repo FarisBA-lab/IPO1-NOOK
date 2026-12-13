@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NookIsotype, FlipToFocusIllustration } from '../assets/vectors';
 import { ModalPortal } from '../components/ModalPortal';
-import { Volume2, Mic, AlertTriangle, X, LogOut, Check } from 'lucide-react';
-import type { Environment, Soundscape } from '../types';
+import { Volume2, Mic, AlertTriangle, X, LogOut, Check, Command, Smartphone } from 'lucide-react';
+import type { Environment, Soundscape, DeviceViewport } from '../types';
 import { audio8D } from '../utils/audio8d';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -12,7 +12,9 @@ interface StateBActiveScreenProps {
   totalSeconds?: number;
   soundscape: Soundscape;
   audioFreeMode?: boolean;
+  deviceViewport?: DeviceViewport;
   onTriggerVisualMilestone?: () => void;
+  onOpenCommandPalette?: () => void;
   onExitSession: () => void;
   onPhoneLifted: () => void;
   onFaceDownToggle: () => void;
@@ -28,7 +30,9 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
   totalSeconds = 2700, // 45:00
   soundscape,
   audioFreeMode = false,
+  deviceViewport = 'mobile',
   onTriggerVisualMilestone,
+  onOpenCommandPalette,
   onExitSession,
   onPhoneLifted,
   onFaceDownToggle,
@@ -108,14 +112,14 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
     <div
       style={{
         flex: 1,
-        padding: '16px 24px 20px 24px',
+        padding: deviceViewport === 'desktop' ? '20px 32px 24px 32px' : '16px 24px 20px 24px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         width: '100%',
         position: 'relative',
       }}
-      className="animate-fade-in"
+      className="session-desktop-shell animate-fade-in"
     >
       <div>
         {/* Header */}
@@ -127,19 +131,47 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
             marginBottom: '10px',
           }}
         >
-          <div
-            style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              backgroundColor: 'var(--surface-card)',
-              boxShadow: 'var(--shadow-ambient)',
-              border: 'var(--card-border)',
-              fontSize: '12px',
-              fontWeight: 700,
-              color: 'var(--text-primary)',
-            }}
-          >
-            {environment.name}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div
+              style={{
+                padding: '6px 14px',
+                borderRadius: '20px',
+                backgroundColor: 'var(--surface-card)',
+                boxShadow: 'var(--shadow-ambient)',
+                border: 'var(--card-border)',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: 'var(--text-primary)',
+              }}
+            >
+              {environment.name}
+            </div>
+            {(deviceViewport === 'desktop' || deviceViewport === 'tablet') && onOpenCommandPalette && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  onOpenCommandPalette();
+                }}
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: '14px',
+                  backgroundColor: 'var(--surface-card)',
+                  border: 'var(--card-border)',
+                  color: 'var(--text-secondary)',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+                title="Abrir paleta de comandos (Ctrl+K)"
+              >
+                <Command size={12} color="var(--accent-primary)" />
+                <span>Ctrl+K</span>
+              </button>
+            )}
           </div>
 
           <button
@@ -206,6 +238,8 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
           </div>
         )}
 
+        <div className="session-desktop-grid">
+        <div>
         {/* Circular Progress Ring */}
         <div
           style={{
@@ -317,7 +351,54 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
           </div>
         )}
 
-        {/* Central Flip-to-Focus Card with 5-minute Grace Period */}
+        </div>
+
+        <div>
+        {/* Central Card: Desktop Companion vs Mobile Flip-to-Focus */}
+        {deviceViewport === 'desktop' ? (
+          <div
+            style={{
+              backgroundColor: 'var(--surface-card)',
+              borderRadius: 'var(--radius-card)',
+              boxShadow: 'var(--shadow-ambient)',
+              border: 'var(--card-border)',
+              padding: '18px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+              marginBottom: '14px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '12px',
+                  backgroundColor: 'var(--surface-secondary)',
+                  color: 'var(--accent-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Smartphone size={20} />
+              </div>
+              <div>
+                <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                  Móvil sincronizado en reposo
+                </h3>
+                <p style={{ fontSize: '11.5px', color: 'var(--accent-primary)', fontWeight: 700, marginTop: '2px' }}>
+                  Sesión iniciada por NFC/QR · Pantalla de teléfono apagada
+                </p>
+              </div>
+            </div>
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.45, margin: 0 }}>
+              Estudia mirando tu monitor secundario sin coger el móvil. Usa <strong>Ctrl+K</strong> o las tarjetas inferiores para cambiar el sonido 8D o anotar ideas con el teclado.
+            </p>
+          </div>
+        ) : (
         <div
           onClick={onFaceDownToggle}
           style={{
@@ -385,8 +466,104 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
             Toca esta tarjeta para apoyar boca abajo o "Levantar" para probar la alerta
           </p>
         </div>
+        )}
 
-        {/* 2 Square Physical Shortcut Cards (171 px each) */}
+        {/* 2 Shortcut Cards: Keyboard on Desktop vs Volume Buttons on Mobile */}
+        {deviceViewport === 'desktop' ? (
+          <div style={{ display: 'flex', gap: 'var(--gap-grid)', width: '100%' }}>
+            <div
+              onClick={() => {
+                triggerHaptic('light');
+                onOpenCommandPalette?.();
+              }}
+              style={{
+                flex: 1,
+                backgroundColor: 'var(--surface-card)',
+                borderRadius: 'var(--radius-card)',
+                boxShadow: 'var(--shadow-ambient)',
+                border: 'var(--card-border)',
+                padding: '14px',
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                minHeight: '100px',
+              }}
+            >
+              <div
+                style={{
+                  padding: '4px 8px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--surface-secondary)',
+                  color: 'var(--accent-primary)',
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  alignSelf: 'flex-start',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <Command size={12} />
+                Ctrl + K
+              </div>
+              <div>
+                <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  Paleta de comandos
+                </h4>
+                <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                  Control total desde teclado
+                </p>
+              </div>
+            </div>
+
+            <div
+              onClick={() => {
+                triggerHaptic('medium');
+                onChangeSoundscape();
+              }}
+              style={{
+                flex: 1,
+                backgroundColor: 'var(--surface-card)',
+                borderRadius: 'var(--radius-card)',
+                boxShadow: 'var(--shadow-ambient)',
+                border: 'var(--card-border)',
+                padding: '14px',
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                minHeight: '100px',
+              }}
+            >
+              <div
+                style={{
+                  padding: '4px 8px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--surface-secondary)',
+                  color: 'var(--accent-primary)',
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  alignSelf: 'flex-start',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <Volume2 size={12} />
+                Audio 8D
+              </div>
+              <div>
+                <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  Siguiente paisaje
+                </h4>
+                <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                  Cambia el sonido ambiente
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
         <div style={{ display: 'flex', gap: 'var(--gap-grid)', width: '100%' }}>
           {/* Left Square: 2x Vol + */}
           <div
@@ -512,6 +689,9 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
               </p>
             </div>
           </div>
+        </div>
+        )}
+        </div>
         </div>
       </div>
 

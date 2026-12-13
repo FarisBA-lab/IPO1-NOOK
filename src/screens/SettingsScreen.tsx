@@ -24,7 +24,7 @@ import {
   VolumeX,
   Command,
 } from 'lucide-react';
-import type { Theme, ThemeFamily, ColorMode, DaltonismType } from '../types';
+import type { Theme, ThemeFamily, ColorMode, DaltonismType, DeviceViewport } from '../types';
 import { Toggle } from '../components/Toggle';
 import { triggerHaptic } from '../utils/haptics';
 import { ThemeStoreModal } from '../components/ThemeStoreModal';
@@ -36,6 +36,7 @@ interface SettingsScreenProps {
   colorMode?: ColorMode;
   daltonismType?: DaltonismType;
   audioFreeMode?: boolean;
+  deviceViewport?: DeviceViewport;
   onThemeChange: (theme: Theme) => void;
   onColorModeChange?: (mode: ColorMode) => void;
   onThemeFamilyChange?: (family: ThemeFamily) => void;
@@ -108,6 +109,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   colorMode = 'light',
   daltonismType = 'none',
   audioFreeMode = false,
+  deviceViewport = 'mobile',
   onThemeChange,
   onColorModeChange,
   onThemeFamilyChange,
@@ -926,42 +928,46 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               />
             </div>
 
-            <div style={{ height: '1px', backgroundColor: 'rgba(120, 120, 120, 0.1)' }} />
+            {(deviceViewport === 'tablet' || deviceViewport === 'desktop') && (
+              <>
+                <div style={{ height: '1px', backgroundColor: 'rgba(120, 120, 120, 0.1)' }} />
 
-            {/* Reto 2: Estilos de Interacción (Paleta de comandos Ctrl+K) */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
-                <Command size={18} color="var(--accent-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
-                <div>
-                  <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Comandos rápidos · Ctrl+K (Reto 2)
-                  </h4>
-                  <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
-                    Lanza sesiones o guarda notas desde el teclado sin navegar por menús
-                  </p>
+                {/* Reto 2: Estilos de Interacción (Paleta de comandos Ctrl+K solo en Tablet / Ordenador) */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
+                    <Command size={18} color="var(--accent-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
+                    <div>
+                      <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                        Comandos rápidos · Ctrl+K (Reto 2)
+                      </h4>
+                      <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
+                        Lanza sesiones o guarda notas desde el teclado sin navegar por menús
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      onOpenCommandPalette?.();
+                    }}
+                    style={{
+                      padding: '6px 10px',
+                      borderRadius: '10px',
+                      border: 'none',
+                      backgroundColor: 'var(--surface-secondary)',
+                      color: 'var(--accent-primary)',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                    }}
+                  >
+                    Abrir
+                  </button>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  onOpenCommandPalette?.();
-                }}
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: '10px',
-                  border: 'none',
-                  backgroundColor: 'var(--surface-secondary)',
-                  color: 'var(--accent-primary)',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                }}
-              >
-                Abrir
-              </button>
-            </div>
+              </>
+            )}
           </div>
         </div>
 

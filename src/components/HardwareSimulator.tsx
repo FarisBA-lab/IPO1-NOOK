@@ -705,17 +705,24 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
           {/* Reto 15: Multi-device Responsive Viewport */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#8FA39A' }}>
-              Pantalla (Reto 15)
+              Dispositivo (Reto 15)
             </span>
             <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#68B0A0' }}>
-              {deviceViewport === 'compact' ? '320×640' : deviceViewport === 'tablet' ? '760×600' : '402×874'}
+              {deviceViewport === 'compact'
+                ? '320×640'
+                : deviceViewport === 'tablet'
+                ? '760×600'
+                : deviceViewport === 'desktop'
+                ? '940×620'
+                : '402×874'}
             </span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '3px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '3px' }}>
             {[
-              { id: 'compact', label: 'Compacto' },
+              { id: 'compact', label: 'Comp.' },
               { id: 'mobile', label: 'Móvil' },
               { id: 'tablet', label: 'Tablet' },
+              { id: 'desktop', label: 'PC' },
             ].map((vp) => {
               const active = deviceViewport === vp.id;
               return (
@@ -801,7 +808,7 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
             </button>
           )}
 
-          {/* Reto 2: Estilos de Interacción (Paleta de comandos Ctrl+K) */}
+          {/* Reto 2: Estilos de Interacción (Paleta de comandos solo en Tablet / Ordenador) */}
           <button
             type="button"
             onClick={() => {
@@ -812,23 +819,28 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
               width: '100%',
               padding: '6px 8px',
               borderRadius: '6px',
-              backgroundColor: 'rgba(255,255,255,0.05)',
+              backgroundColor:
+                deviceViewport === 'desktop' || deviceViewport === 'tablet'
+                  ? 'rgba(104, 176, 160, 0.16)'
+                  : 'rgba(255,255,255,0.04)',
               color: '#FAF9F5',
               border: '1px solid rgba(104, 176, 160, 0.3)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              fontSize: '9.5px',
+              fontSize: '9px',
               fontWeight: 700,
             }}
-            title="Reto 2: Paleta de comandos rápidos por teclado"
+            title="Reto 2: Paleta de comandos rápidos por teclado (Tablet / Ordenador)"
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <Command size={12} color="#68B0A0" />
               <span>Comandos (Reto 2)</span>
             </div>
-            <span style={{ fontSize: '8.5px', color: '#68B0A0' }}>Ctrl+K</span>
+            <span style={{ fontSize: '8px', color: '#68B0A0' }}>
+              {deviceViewport === 'desktop' || deviceViewport === 'tablet' ? 'Ctrl+K' : 'Abrir en PC'}
+            </span>
           </button>
         </div>
 

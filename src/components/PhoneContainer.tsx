@@ -25,6 +25,7 @@ const VIEWPORT_DIMS: Record<DeviceViewport, { w: number; h: number; bezelRadius:
   compact: { w: 320, h: 640, bezelRadius: 36, screenRadius: 28 },
   mobile: { w: 402, h: 874, bezelRadius: 48, screenRadius: 38 },
   tablet: { w: 760, h: 600, bezelRadius: 32, screenRadius: 22 },
+  desktop: { w: 940, h: 620, bezelRadius: 18, screenRadius: 12 },
 };
 
 export const PhoneContainer: React.FC<PhoneContainerProps> = ({
@@ -88,29 +89,58 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
         {/* Liquid Glass Ambient Caustics Orbs (Active in Glassmorphism themes) */}
         <div className="liquid-glass-caustics" aria-hidden="true" />
 
-        {/* Status Bar: 44px height */}
-        <div
-          style={{
-            height: deviceViewport === 'compact' ? '36px' : '44px',
-            width: '100%',
-            padding: deviceViewport === 'compact' ? '0 16px' : '0 24px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: 'var(--text-primary)',
-            zIndex: 40,
-            flexShrink: 0,
-            letterSpacing: '-0.02em',
-          }}
-        >
-          <span>09:41</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', opacity: 0.85 }}>
-            <Wifi size={14} strokeWidth={2.5} />
-            <BatteryMedium size={18} strokeWidth={2.2} />
+        {/* Status Bar / Desktop Window Bar */}
+        {deviceViewport === 'desktop' ? (
+          <div
+            style={{
+              height: '38px',
+              width: '100%',
+              padding: '0 18px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              color: 'var(--text-secondary)',
+              borderBottom: '1px solid rgba(120, 120, 120, 0.12)',
+              zIndex: 40,
+              flexShrink: 0,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--accent-primary)' }} />
+              <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>nook · Ventana de escritorio</span>
+              <span style={{ opacity: 0.7 }}>· Sincronizado con móvil (NFC/QR)</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', opacity: 0.8 }}>
+              <span>Atajo: Ctrl+K</span>
+              <span>09:41</span>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div
+            style={{
+              height: deviceViewport === 'compact' ? '36px' : '44px',
+              width: '100%',
+              padding: deviceViewport === 'compact' ? '0 16px' : '0 24px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: 'var(--text-primary)',
+              zIndex: 40,
+              flexShrink: 0,
+              letterSpacing: '-0.02em',
+            }}
+          >
+            <span>09:41</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', opacity: 0.85 }}>
+              <Wifi size={14} strokeWidth={2.5} />
+              <BatteryMedium size={18} strokeWidth={2.2} />
+            </div>
+          </div>
+        )}
 
         {/* Screen Content */}
         <div
@@ -129,29 +159,31 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
           {children}
         </div>
 
-        {/* Home Indicator Bar: 34px bottom space */}
-        <div
-          style={{
-            height: '30px',
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 40,
-            flexShrink: 0,
-            pointerEvents: 'none',
-          }}
-        >
+        {/* Home Indicator Bar (hidden on desktop window) */}
+        {deviceViewport !== 'desktop' && (
           <div
             style={{
-              width: '134px',
-              height: '5px',
-              borderRadius: '2.5px',
-              backgroundColor: 'var(--text-primary)',
-              opacity: 0.22,
+              height: '30px',
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 40,
+              flexShrink: 0,
+              pointerEvents: 'none',
             }}
-          />
-        </div>
+          >
+            <div
+              style={{
+                width: '134px',
+                height: '5px',
+                borderRadius: '2.5px',
+                backgroundColor: 'var(--text-primary)',
+                opacity: 0.22,
+              }}
+            />
+          </div>
+        )}
 
         {/* Reto 7: Aviso Visual Inconfundible de Pantalla Completa (Modo Sin Sonido) */}
         {visualAlert && (
