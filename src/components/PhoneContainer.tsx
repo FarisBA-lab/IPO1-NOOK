@@ -1,6 +1,6 @@
 import React from 'react';
-import { Wifi, BatteryMedium, Sun, Moon, Lamp } from 'lucide-react';
-import type { DaltonismType, DeviceViewport, AmbientZone } from '../types';
+import { Wifi, BatteryMedium } from 'lucide-react';
+import type { DaltonismType, DeviceViewport } from '../types';
 
 interface PhoneContainerProps {
   children: React.ReactNode;
@@ -11,9 +11,6 @@ interface PhoneContainerProps {
   daltonismType?: DaltonismType;
   theme?: string;
   deviceViewport?: DeviceViewport;
-  ambientZone?: AmbientZone;
-  ambientLux?: number;
-  ambientAutoEnabled?: boolean;
 }
 
 const VIEWPORT_DIMS: Record<DeviceViewport, { w: number; h: number; bezelRadius: number; screenRadius: number }> = {
@@ -30,9 +27,6 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
   daltonismType = 'none',
   theme,
   deviceViewport = 'mobile',
-  ambientZone = 'indoor',
-  ambientLux = 220,
-  ambientAutoEnabled = false,
 }) => {
   const dims = VIEWPORT_DIMS[deviceViewport];
   return (
@@ -63,7 +57,6 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
         data-theme={theme}
         data-daltonism={daltonismType}
         data-viewport={deviceViewport}
-        data-ambient={ambientAutoEnabled ? ambientZone : 'indoor'}
         style={{
           width: `${dims.w}px`,
           height: `${dims.h}px`,
@@ -101,28 +94,7 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
           }}
         >
           <span>09:41</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', opacity: 0.88 }}>
-            {ambientAutoEnabled && (
-              <span
-                style={{
-                  fontSize: '10px',
-                  fontWeight: 800,
-                  padding: '2px 7px',
-                  borderRadius: '999px',
-                  backgroundColor: 'var(--surface-secondary)',
-                  color: 'var(--accent-primary)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  letterSpacing: '0.01em',
-                }}
-              >
-                {ambientZone === 'sunlight' ? <Sun size={11} /> : ambientZone === 'night' ? <Moon size={11} /> : <Lamp size={11} />}
-                <span>
-                  {ambientLux} lx · {ambientZone === 'sunlight' ? 'Solar' : ambientZone === 'night' ? 'Noche' : 'Interior'}
-                </span>
-              </span>
-            )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', opacity: 0.85 }}>
             <Wifi size={14} strokeWidth={2.5} />
             <BatteryMedium size={18} strokeWidth={2.2} />
           </div>

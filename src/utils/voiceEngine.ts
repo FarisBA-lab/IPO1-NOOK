@@ -1,5 +1,5 @@
-// Web Speech API (Speech-to-Text + Text-to-Speech) & Tactile Click Synthesizer
-// Reto 12: Acceso por Voz (STT + TTS) & Reto 5: Dial Tangible E-Ink
+// Web Speech API (Speech-to-Text + Text-to-Speech)
+// Reto 12: Acceso por Voz (STT + TTS)
 
 export interface ParsedVoiceCommand {
   intent: 'start_session' | 'quick_note' | 'next_sound' | 'time_left' | 'pause_or_stop' | 'toggle_theme' | 'unknown';
@@ -113,31 +113,4 @@ export function parseSpanishVoiceCommand(raw: string): ParsedVoiceCommand {
     intent: 'unknown',
     spokenReply: `No reconocí el comando «${text}». Prueba con «Iniciar Biblioteca 45 minutos» o «Nota: repasar Tema 4».`,
   };
-}
-
-// Synthesize crisp tactile mechanical detent click for the Tangible E-Ink Dial (Reto 5)
-let clickCtx: AudioContext | null = null;
-export function playMechanicalDetentClick(pitchHz = 1150): void {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!clickCtx) clickCtx = new AudioCtx();
-    if (clickCtx.state === 'suspended') {
-      void clickCtx.resume();
-    }
-    const now = clickCtx.currentTime;
-    const osc = clickCtx.createOscillator();
-    const gain = clickCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(pitchHz, now);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.022);
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
-    osc.connect(gain);
-    gain.connect(clickCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.026);
-  } catch {
-    // Silent fallback
-  }
 }

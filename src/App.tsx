@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType, DeviceViewport, AmbientZone, SocialContext } from './types';
+import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType, DeviceViewport, SocialContext } from './types';
 import { PhoneContainer } from './components/PhoneContainer';
 import { HardwareSimulator } from './components/HardwareSimulator';
 import { VoiceAssistantModal } from './components/VoiceAssistantModal';
-import { TangibleDialModal } from './components/TangibleDialModal';
 import type { ParsedVoiceCommand } from './utils/voiceEngine';
 import { LoginScreen } from './screens/LoginScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
@@ -69,46 +68,12 @@ export const App: React.FC = () => {
   const [theme, setTheme] = useState<Theme>('light');
   const [daltonismType, setDaltonismType] = useState<DaltonismType>('none');
   const [deviceViewport, setDeviceViewport] = useState<DeviceViewport>('mobile');
-  const [ambientLux, setAmbientLux] = useState<number>(220);
-  const [ambientAutoEnabled, setAmbientAutoEnabled] = useState<boolean>(false);
+  const [tiltAngle, setTiltAngle] = useState<number>(30);
   const [socialContext, setSocialContext] = useState<SocialContext>('private');
   const [showVoiceModal, setShowVoiceModal] = useState<boolean>(false);
-  const [showDialModal, setShowDialModal] = useState<boolean>(false);
   const [showBezel, setShowBezel] = useState<boolean>(true);
   const [isFaceDown, setIsFaceDown] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  const ambientZone: AmbientZone = ambientLux < 40 ? 'night' : ambientLux > 600 ? 'sunlight' : 'indoor';
-
-  // Reto 15: Real AmbientLightSensor API + Simulated Lux auto-adaptation
-  useEffect(() => {
-    if (!ambientAutoEnabled) return;
-    if (ambientZone === 'night') {
-      setColorMode('dark');
-      setTheme(resolveTheme(themeFamily, 'dark'));
-    } else {
-      setColorMode('light');
-      setTheme(resolveTheme(themeFamily, 'light'));
-    }
-  }, [ambientAutoEnabled, ambientZone, themeFamily]);
-
-  useEffect(() => {
-    if (!ambientAutoEnabled) return;
-    const SensorCtor = (window as unknown as Record<string, new () => { illuminance: number; onreading: () => void; start: () => void; stop: () => void }>).AmbientLightSensor;
-    if (!SensorCtor) return;
-    try {
-      const sensor = new SensorCtor();
-      sensor.onreading = () => {
-        if (typeof sensor.illuminance === 'number') {
-          setAmbientLux(Math.min(1000, Math.round(sensor.illuminance)));
-        }
-      };
-      sensor.start();
-      return () => sensor.stop();
-    } catch {
-      // Sensor permission unavailable; slider simulation active
-    }
-  }, [ambientAutoEnabled]);
 
   // Handle color mode changes (Claro / Oscuro / Sistema)
   const handleColorModeChange = (newMode: ColorMode) => {
@@ -221,6 +186,37 @@ export const App: React.FC = () => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  // Reto 11: Real DeviceOrientationEvent (Accelerometer / Gyroscope β angle) with hysteresis
+  const applyTiltSensorReading = (deg: number) => {
+    setTiltAngle(deg);
+    if (!isFaceDown && deg >= 155) {
+      setIsFaceDown(true);
+      triggerHaptic('medium');
+      if (currentScreen === 'state-a' || currentScreen === 'state-c') {
+        setCurrentScreen('state-b');
+      }
+      showToast(`Sensor β=${deg}°: Móvil boca abajo (Flip-to-Focus)`);
+    } else if (isFaceDown && deg < 130) {
+      setIsFaceDown(false);
+      triggerHaptic('warning');
+      if (currentScreen === 'state-b') {
+        setCurrentScreen('state-c');
+      }
+      showToast(`Sensor β=${deg}°: Móvil levantado`);
+    }
+  };
+
+  useEffect(() => {
+    const onOrientation = (ev: DeviceOrientationEvent) => {
+      if (typeof ev.beta === 'number') {
+        const absBeta = Math.min(180, Math.round(Math.abs(ev.beta)));
+        applyTiltSensorReading(absBeta);
+      }
+    };
+    window.addEventListener('deviceorientation', onOrientation);
+    return () => window.removeEventListener('deviceorientation', onOrientation);
+  });
 
   // 8D Audio manager reacting to session states
   useEffect(() => {
@@ -344,14 +340,14 @@ export const App: React.FC = () => {
       <PhoneContainer
         showBezel={showBezel}
         isFaceDown={isFaceDown}
-        onPickUp={handleToggleFaceDown}
+        onPickUp={() => {
+          setTiltAngle(30);
+          handleToggleFaceDown();
+        }}
         activeScreen={currentScreen}
         daltonismType={daltonismType}
         theme={theme}
         deviceViewport={deviceViewport}
-        ambientZone={ambientZone}
-        ambientLux={ambientLux}
-        ambientAutoEnabled={ambientAutoEnabled}
       >
         {currentScreen === 'login' && (
           <LoginScreen
@@ -392,7 +388,6 @@ export const App: React.FC = () => {
             }}
             onNavigateHome={() => setCurrentScreen('home')}
             onOpenVoiceAssistant={() => setShowVoiceModal(true)}
-            onOpenTangibleDial={() => setShowDialModal(true)}
           />
         )}
 
@@ -562,30 +557,6 @@ export const App: React.FC = () => {
           }}
         />
 
-        {/* Reto 5: Interacción Tangible — Dial Físico E-Ink Modal */}
-        <TangibleDialModal
-          isOpen={showDialModal}
-          onClose={() => setShowDialModal(false)}
-          activeEnvironment={activeEnvironment}
-          onStartFromDial={(mins) => {
-            const updatedEnv = { ...activeEnvironment, defaultDuration: mins };
-            setActiveEnvironment(updatedEnv);
-            setCurrentScreen('state-b');
-            showToast(`Dial E-Ink sincronizado: ${mins} min en ${updatedEnv.name}`);
-          }}
-          onQuickNoteFromDial={(text) => {
-            const newNote: QuickNote = {
-              id: `note-${Date.now()}`,
-              type: 'voice',
-              title: text,
-              duration: 'Dial TUI',
-              environment: activeEnvironment.name,
-              timestamp: 'Ahora',
-            };
-            setQuickNotes((prev) => [newNote, ...prev]);
-            showToast('Nota táctil silenciosa guardada desde el Dial E-Ink');
-          }}
-        />
       </PhoneContainer>
 
       {/* Floating Hardware & Sensory Simulator Dock */}
@@ -595,8 +566,7 @@ export const App: React.FC = () => {
         colorMode={colorMode}
         daltonismType={daltonismType}
         deviceViewport={deviceViewport}
-        ambientLux={ambientLux}
-        ambientAutoEnabled={ambientAutoEnabled}
+        tiltAngle={tiltAngle}
         onThemeChange={handleThemeChange}
         onColorModeChange={handleColorModeChange}
         onThemeFamilyChange={handleThemeFamilyChange}
@@ -611,23 +581,15 @@ export const App: React.FC = () => {
               : 'Modo Smartphone estándar (402×874 px)'
           );
         }}
-        onAmbientLuxChange={(lux) => {
-          setAmbientLux(lux);
-          if (!ambientAutoEnabled) setAmbientAutoEnabled(true);
-        }}
-        onToggleAmbientAuto={() => {
-          setAmbientAutoEnabled((prev) => {
-            const next = !prev;
-            showToast(next ? `Sensor de luz ambiental AUTO (${ambientLux} lx)` : 'Sensor de luz ambiental en manual');
-            return next;
-          });
-        }}
+        onTiltAngleChange={applyTiltSensorReading}
         onOpenVoiceAssistant={() => setShowVoiceModal(true)}
-        onOpenTangibleDial={() => setShowDialModal(true)}
         showBezel={showBezel}
         onToggleBezel={() => setShowBezel(!showBezel)}
         isFaceDown={isFaceDown}
-        onToggleFaceDown={handleToggleFaceDown}
+        onToggleFaceDown={() => {
+          setTiltAngle(isFaceDown ? 30 : 180);
+          handleToggleFaceDown();
+        }}
         onSimulateNfcTap={handleSimulateNfcTap}
         onSimulateQrScan={handleSimulateQrScan}
         onSimulateVolPlusDouble={handleSimulateVolPlusDouble}

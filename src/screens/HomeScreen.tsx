@@ -16,7 +16,6 @@ import {
   Volume2,
   Smartphone,
   Mic,
-  Radio,
   Copy,
   Info,
 } from 'lucide-react';
@@ -34,7 +33,6 @@ interface HomeScreenProps {
   onDeleteNote: (id: string) => void;
   onNavigateHome?: () => void;
   onOpenVoiceAssistant?: () => void;
-  onOpenTangibleDial?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -48,7 +46,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onDeleteNote,
   onNavigateHome,
   onOpenVoiceAssistant,
-  onOpenTangibleDial,
 }) => {
   const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
   const [selectedToolInfo, setSelectedToolInfo] = useState<{ title: string; desc: string; icon: string } | null>(null);
@@ -174,32 +171,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 }}
               >
                 <Mic size={16} />
-              </button>
-            )}
-            {onOpenTangibleDial && (
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  onOpenTangibleDial();
-                }}
-                title="Dial Tangible E-Ink (TUI · Reto 5)"
-                aria-label="Dial Tangible E-Ink"
-                style={{
-                  width: 36,
-                  height: 36,
-                  backgroundColor: 'var(--surface-card)',
-                  border: 'var(--card-border)',
-                  borderRadius: '50%',
-                  boxShadow: 'var(--shadow-ambient)',
-                  color: 'var(--accent-primary)',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Radio size={16} />
               </button>
             )}
             <button

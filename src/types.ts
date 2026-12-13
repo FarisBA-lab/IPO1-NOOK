@@ -27,7 +27,6 @@ export type ThemeFamily = 'nook' | 'glass' | 'wood' | 'mist' | 'sepia';
 export type ColorMode = 'light' | 'dark' | 'system';
 export type DaltonismType = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia' | 'achromatopsia';
 export type DeviceViewport = 'compact' | 'mobile' | 'tablet';
-export type AmbientZone = 'night' | 'indoor' | 'sunlight';
 export type SocialContext = 'private' | 'library';
 
 export type Soundscape = 'rain' | 'whitenoise' | 'forest' | 'cafe';
