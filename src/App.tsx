@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType } from './types';
+import type { Screen, Theme, ThemeFamily, ColorMode, Environment, QuickNote, Soundscape, DaltonismType, DeviceViewport, AmbientZone, SocialContext } from './types';
 import { PhoneContainer } from './components/PhoneContainer';
 import { HardwareSimulator } from './components/HardwareSimulator';
+import { VoiceAssistantModal } from './components/VoiceAssistantModal';
+import { TangibleDialModal } from './components/TangibleDialModal';
+import type { ParsedVoiceCommand } from './utils/voiceEngine';
 import { LoginScreen } from './screens/LoginScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -65,9 +68,47 @@ export const App: React.FC = () => {
   const [colorMode, setColorMode] = useState<ColorMode>('light');
   const [theme, setTheme] = useState<Theme>('light');
   const [daltonismType, setDaltonismType] = useState<DaltonismType>('none');
+  const [deviceViewport, setDeviceViewport] = useState<DeviceViewport>('mobile');
+  const [ambientLux, setAmbientLux] = useState<number>(220);
+  const [ambientAutoEnabled, setAmbientAutoEnabled] = useState<boolean>(false);
+  const [socialContext, setSocialContext] = useState<SocialContext>('private');
+  const [showVoiceModal, setShowVoiceModal] = useState<boolean>(false);
+  const [showDialModal, setShowDialModal] = useState<boolean>(false);
   const [showBezel, setShowBezel] = useState<boolean>(true);
   const [isFaceDown, setIsFaceDown] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const ambientZone: AmbientZone = ambientLux < 40 ? 'night' : ambientLux > 600 ? 'sunlight' : 'indoor';
+
+  // Reto 15: Real AmbientLightSensor API + Simulated Lux auto-adaptation
+  useEffect(() => {
+    if (!ambientAutoEnabled) return;
+    if (ambientZone === 'night') {
+      setColorMode('dark');
+      setTheme(resolveTheme(themeFamily, 'dark'));
+    } else {
+      setColorMode('light');
+      setTheme(resolveTheme(themeFamily, 'light'));
+    }
+  }, [ambientAutoEnabled, ambientZone, themeFamily]);
+
+  useEffect(() => {
+    if (!ambientAutoEnabled) return;
+    const SensorCtor = (window as unknown as Record<string, new () => { illuminance: number; onreading: () => void; start: () => void; stop: () => void }>).AmbientLightSensor;
+    if (!SensorCtor) return;
+    try {
+      const sensor = new SensorCtor();
+      sensor.onreading = () => {
+        if (typeof sensor.illuminance === 'number') {
+          setAmbientLux(Math.min(1000, Math.round(sensor.illuminance)));
+        }
+      };
+      sensor.start();
+      return () => sensor.stop();
+    } catch {
+      // Sensor permission unavailable; slider simulation active
+    }
+  }, [ambientAutoEnabled]);
 
   // Handle color mode changes (Claro / Oscuro / Sistema)
   const handleColorModeChange = (newMode: ColorMode) => {
@@ -299,7 +340,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Main Mobile Screen Container (402 x 874 px) */}
+      {/* Main Responsive Screen Container (Compact 320px / Mobile 402px / Tablet 760px) */}
       <PhoneContainer
         showBezel={showBezel}
         isFaceDown={isFaceDown}
@@ -307,6 +348,10 @@ export const App: React.FC = () => {
         activeScreen={currentScreen}
         daltonismType={daltonismType}
         theme={theme}
+        deviceViewport={deviceViewport}
+        ambientZone={ambientZone}
+        ambientLux={ambientLux}
+        ambientAutoEnabled={ambientAutoEnabled}
       >
         {currentScreen === 'login' && (
           <LoginScreen
@@ -346,6 +391,8 @@ export const App: React.FC = () => {
               showToast('Nota archivada');
             }}
             onNavigateHome={() => setCurrentScreen('home')}
+            onOpenVoiceAssistant={() => setShowVoiceModal(true)}
+            onOpenTangibleDial={() => setShowDialModal(true)}
           />
         )}
 
@@ -478,6 +525,67 @@ export const App: React.FC = () => {
             onCancel={() => setCurrentScreen('state-b')}
           />
         )}
+        {/* Reto 12: Acceso por Voz (STT + TTS) Modal */}
+        <VoiceAssistantModal
+          isOpen={showVoiceModal}
+          onClose={() => setShowVoiceModal(false)}
+          socialContext={socialContext}
+          onSocialContextChange={setSocialContext}
+          onExecuteCommand={(cmd: ParsedVoiceCommand) => {
+            if (cmd.intent === 'quick_note' && cmd.noteText) {
+              const newNote: QuickNote = {
+                id: `note-${Date.now()}`,
+                type: 'voice',
+                title: cmd.noteText,
+                duration: 'STT Voz',
+                environment: activeEnvironment.name,
+                timestamp: 'Ahora',
+              };
+              setQuickNotes((prev) => [newNote, ...prev]);
+              showToast(`Nota por voz guardada: «${cmd.noteText}»`);
+            } else if (cmd.intent === 'start_session') {
+              const found = environments.find((e) => e.name === cmd.environmentHint) || environments[0];
+              const updatedEnv = { ...found, defaultDuration: cmd.durationMinutes || found.defaultDuration };
+              setActiveEnvironment(updatedEnv);
+              setActiveSoundscape(updatedEnv.soundscape || 'rain');
+              setCurrentScreen('state-b');
+              showToast(`Sesión iniciada por voz: ${updatedEnv.name} (${updatedEnv.defaultDuration} min)`);
+            } else if (cmd.intent === 'next_sound') {
+              handleSimulateVolPlusDouble();
+            } else if (cmd.intent === 'toggle_theme' && cmd.themeTarget) {
+              handleColorModeChange(cmd.themeTarget);
+              showToast(`Tema cambiado por voz a ${cmd.themeTarget === 'dark' ? 'Oscuro' : 'Claro'}`);
+            } else if (cmd.intent === 'pause_or_stop') {
+              setCurrentScreen('home');
+              showToast('Sesión finalizada por voz sin penalizaciones');
+            }
+          }}
+        />
+
+        {/* Reto 5: Interacción Tangible — Dial Físico E-Ink Modal */}
+        <TangibleDialModal
+          isOpen={showDialModal}
+          onClose={() => setShowDialModal(false)}
+          activeEnvironment={activeEnvironment}
+          onStartFromDial={(mins) => {
+            const updatedEnv = { ...activeEnvironment, defaultDuration: mins };
+            setActiveEnvironment(updatedEnv);
+            setCurrentScreen('state-b');
+            showToast(`Dial E-Ink sincronizado: ${mins} min en ${updatedEnv.name}`);
+          }}
+          onQuickNoteFromDial={(text) => {
+            const newNote: QuickNote = {
+              id: `note-${Date.now()}`,
+              type: 'voice',
+              title: text,
+              duration: 'Dial TUI',
+              environment: activeEnvironment.name,
+              timestamp: 'Ahora',
+            };
+            setQuickNotes((prev) => [newNote, ...prev]);
+            showToast('Nota táctil silenciosa guardada desde el Dial E-Ink');
+          }}
+        />
       </PhoneContainer>
 
       {/* Floating Hardware & Sensory Simulator Dock */}
@@ -486,10 +594,36 @@ export const App: React.FC = () => {
         themeFamily={themeFamily}
         colorMode={colorMode}
         daltonismType={daltonismType}
+        deviceViewport={deviceViewport}
+        ambientLux={ambientLux}
+        ambientAutoEnabled={ambientAutoEnabled}
         onThemeChange={handleThemeChange}
         onColorModeChange={handleColorModeChange}
         onThemeFamilyChange={handleThemeFamilyChange}
         onDaltonismChange={setDaltonismType}
+        onDeviceViewportChange={(vp) => {
+          setDeviceViewport(vp);
+          showToast(
+            vp === 'compact'
+              ? 'Pantalla compacta (320×640 px)'
+              : vp === 'tablet'
+              ? 'Modo Tablet 2 columnas (760×600 px)'
+              : 'Modo Smartphone estándar (402×874 px)'
+          );
+        }}
+        onAmbientLuxChange={(lux) => {
+          setAmbientLux(lux);
+          if (!ambientAutoEnabled) setAmbientAutoEnabled(true);
+        }}
+        onToggleAmbientAuto={() => {
+          setAmbientAutoEnabled((prev) => {
+            const next = !prev;
+            showToast(next ? `Sensor de luz ambiental AUTO (${ambientLux} lx)` : 'Sensor de luz ambiental en manual');
+            return next;
+          });
+        }}
+        onOpenVoiceAssistant={() => setShowVoiceModal(true)}
+        onOpenTangibleDial={() => setShowDialModal(true)}
         showBezel={showBezel}
         onToggleBezel={() => setShowBezel(!showBezel)}
         isFaceDown={isFaceDown}

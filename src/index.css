@@ -645,3 +645,50 @@ body {
 .countdown-anim {
   animation: countdownPulse 1s ease-in-out infinite;
 }
+
+/* ==========================================================================
+   RETO 15: INTERFACES ESCALABLES (MULTIDISPOSITIVO + LUZ AMBIENTAL)
+   ========================================================================== */
+
+/* Sensor de Luz Ambiental > 600 lx: Modo Alto Contraste Solar (Exterior) */
+[data-ambient='sunlight'] {
+  --bg-main: #FFFFFF;
+  --bg-screen: #FFFFFF;
+  --surface-card: #F8F9F8;
+  --surface-secondary: #E4ECE9;
+  --text-primary: #090D0B;
+  --text-secondary: #2B3631;
+  --accent-primary: #144A3F;
+  --accent-secondary: #1E6B5C;
+  --card-border: 1.5px solid rgba(9, 13, 11, 0.24);
+  --shadow-ambient: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+/* Reflujo estructural en 2 columnas para Tablet (760 x 600 px) */
+.home-responsive-columns {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-viewport='tablet'] .home-responsive-columns {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+  align-items: start;
+}
+
+[data-viewport='tablet'] .home-cta-bar {
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Optimización de densidad para pantallas compactas (320 x 640 px) */
+[data-viewport='compact'] .home-screen-shell {
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+[data-viewport='compact'] .home-responsive-columns {
+  gap: 10px;
+}

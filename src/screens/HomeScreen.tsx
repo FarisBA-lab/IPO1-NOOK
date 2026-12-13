@@ -16,6 +16,7 @@ import {
   Volume2,
   Smartphone,
   Mic,
+  Radio,
   Copy,
   Info,
 } from 'lucide-react';
@@ -32,6 +33,8 @@ interface HomeScreenProps {
   onScanPhysicalTag: () => void;
   onDeleteNote: (id: string) => void;
   onNavigateHome?: () => void;
+  onOpenVoiceAssistant?: () => void;
+  onOpenTangibleDial?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -44,6 +47,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onScanPhysicalTag,
   onDeleteNote,
   onNavigateHome,
+  onOpenVoiceAssistant,
+  onOpenTangibleDial,
 }) => {
   const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
   const [selectedToolInfo, setSelectedToolInfo] = useState<{ title: string; desc: string; icon: string } | null>(null);
@@ -108,7 +113,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         width: '100%',
         position: 'relative',
       }}
-      className="animate-fade-in"
+      className="home-screen-shell animate-fade-in"
     >
       <div>
         {/* Header with Clickable Logo to Home */}
@@ -144,32 +149,87 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <NookLogo height={32} />
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('light');
-              onNavigateSettings();
-            }}
-            style={{
-              padding: '8px 14px',
-              backgroundColor: 'var(--surface-card)',
-              border: 'var(--card-border)',
-              borderRadius: '20px',
-              boxShadow: 'var(--shadow-ambient)',
-              color: 'var(--text-primary)',
-              fontSize: '13px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <Settings size={15} />
-            <span>Ajustes</span>
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {onOpenVoiceAssistant && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  onOpenVoiceAssistant();
+                }}
+                title="Acceso por Voz (STT + TTS · Reto 12)"
+                aria-label="Acceso por Voz"
+                style={{
+                  width: 36,
+                  height: 36,
+                  backgroundColor: 'var(--surface-card)',
+                  border: 'var(--card-border)',
+                  borderRadius: '50%',
+                  boxShadow: 'var(--shadow-ambient)',
+                  color: 'var(--accent-primary)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Mic size={16} />
+              </button>
+            )}
+            {onOpenTangibleDial && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  onOpenTangibleDial();
+                }}
+                title="Dial Tangible E-Ink (TUI · Reto 5)"
+                aria-label="Dial Tangible E-Ink"
+                style={{
+                  width: 36,
+                  height: 36,
+                  backgroundColor: 'var(--surface-card)',
+                  border: 'var(--card-border)',
+                  borderRadius: '50%',
+                  boxShadow: 'var(--shadow-ambient)',
+                  color: 'var(--accent-primary)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Radio size={16} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                onNavigateSettings();
+              }}
+              style={{
+                padding: '8px 14px',
+                backgroundColor: 'var(--surface-card)',
+                border: 'var(--card-border)',
+                borderRadius: '20px',
+                boxShadow: 'var(--shadow-ambient)',
+                color: 'var(--text-primary)',
+                fontSize: '13px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <Settings size={15} />
+              <span>Ajustes</span>
+            </button>
+          </div>
         </div>
 
+        <div className="home-responsive-columns">
         {/* Section: Tus entornos */}
         <div style={{ marginBottom: '22px' }}>
           <div
@@ -620,10 +680,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             )}
           </div>
         </div>
+        </div>
       </div>
 
       {/* Thumb Zone Fixed Button */}
-      <div style={{ paddingTop: '16px' }}>
+      <div className="home-cta-bar" style={{ paddingTop: '16px', width: '100%' }}>
         <button
           type="button"
           onClick={() => {

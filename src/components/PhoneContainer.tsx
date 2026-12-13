@@ -1,6 +1,6 @@
 import React from 'react';
-import { Wifi, BatteryMedium } from 'lucide-react';
-import type { DaltonismType } from '../types';
+import { Wifi, BatteryMedium, Sun, Moon, Lamp } from 'lucide-react';
+import type { DaltonismType, DeviceViewport, AmbientZone } from '../types';
 
 interface PhoneContainerProps {
   children: React.ReactNode;
@@ -10,7 +10,17 @@ interface PhoneContainerProps {
   activeScreen?: string;
   daltonismType?: DaltonismType;
   theme?: string;
+  deviceViewport?: DeviceViewport;
+  ambientZone?: AmbientZone;
+  ambientLux?: number;
+  ambientAutoEnabled?: boolean;
 }
+
+const VIEWPORT_DIMS: Record<DeviceViewport, { w: number; h: number; bezelRadius: number; screenRadius: number }> = {
+  compact: { w: 320, h: 640, bezelRadius: 36, screenRadius: 28 },
+  mobile: { w: 402, h: 874, bezelRadius: 48, screenRadius: 38 },
+  tablet: { w: 760, h: 600, bezelRadius: 32, screenRadius: 22 },
+};
 
 export const PhoneContainer: React.FC<PhoneContainerProps> = ({
   children,
@@ -19,16 +29,21 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
   onPickUp,
   daltonismType = 'none',
   theme,
+  deviceViewport = 'mobile',
+  ambientZone = 'indoor',
+  ambientLux = 220,
+  ambientAutoEnabled = false,
 }) => {
+  const dims = VIEWPORT_DIMS[deviceViewport];
   return (
     <div
       style={{
         position: 'relative',
-        width: showBezel ? '426px' : '402px',
-        height: showBezel ? '898px' : '874px',
+        width: showBezel ? `${dims.w + 24}px` : `${dims.w}px`,
+        height: showBezel ? `${dims.h + 24}px` : `${dims.h}px`,
         padding: showBezel ? '12px' : '0',
         backgroundColor: showBezel ? '#1B201E' : 'transparent',
-        borderRadius: showBezel ? '48px' : '0',
+        borderRadius: showBezel ? `${dims.bezelRadius}px` : '0',
         boxShadow: showBezel
           ? '0 24px 64px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3), inset 0 0 2px rgba(255,255,255,0.2)'
           : 'var(--shadow-ambient)',
@@ -39,19 +54,22 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
         flexShrink: 0,
         userSelect: 'none',
         boxSizing: 'border-box',
+        transition: 'width 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease',
       }}
     >
-      {/* Actual 402 x 874 px Screen Area */}
+      {/* Dynamic Responsive Screen Area */}
       <div
         id="nook-screen"
         data-theme={theme}
         data-daltonism={daltonismType}
+        data-viewport={deviceViewport}
+        data-ambient={ambientAutoEnabled ? ambientZone : 'indoor'}
         style={{
-          width: '402px',
-          height: '874px',
+          width: `${dims.w}px`,
+          height: `${dims.h}px`,
           background: 'var(--bg-screen, var(--bg-main))',
           color: 'var(--text-primary)',
-          borderRadius: showBezel ? '38px' : '0',
+          borderRadius: showBezel ? `${dims.screenRadius}px` : '0',
           position: 'relative',
           overflow: 'hidden',
           display: 'flex',
@@ -59,6 +77,7 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
           boxShadow: showBezel ? 'none' : 'var(--shadow-ambient)',
           flexShrink: 0,
           boxSizing: 'border-box',
+          transition: 'width 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
         {/* Liquid Glass Ambient Caustics Orbs (Active in Glassmorphism themes) */}
@@ -67,9 +86,9 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
         {/* Status Bar: 44px height */}
         <div
           style={{
-            height: '44px',
+            height: deviceViewport === 'compact' ? '36px' : '44px',
             width: '100%',
-            padding: '0 24px',
+            padding: deviceViewport === 'compact' ? '0 16px' : '0 24px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -82,7 +101,28 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
           }}
         >
           <span>09:41</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', opacity: 0.85 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', opacity: 0.88 }}>
+            {ambientAutoEnabled && (
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 800,
+                  padding: '2px 7px',
+                  borderRadius: '999px',
+                  backgroundColor: 'var(--surface-secondary)',
+                  color: 'var(--accent-primary)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  letterSpacing: '0.01em',
+                }}
+              >
+                {ambientZone === 'sunlight' ? <Sun size={11} /> : ambientZone === 'night' ? <Moon size={11} /> : <Lamp size={11} />}
+                <span>
+                  {ambientLux} lx · {ambientZone === 'sunlight' ? 'Solar' : ambientZone === 'night' ? 'Noche' : 'Interior'}
+                </span>
+              </span>
+            )}
             <Wifi size={14} strokeWidth={2.5} />
             <BatteryMedium size={18} strokeWidth={2.2} />
           </div>

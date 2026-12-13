@@ -15,7 +15,7 @@ import {
   RotateCcw,
   Laptop,
 } from 'lucide-react';
-import type { Theme, ThemeFamily, ColorMode, DaltonismType } from '../types';
+import type { Theme, ThemeFamily, ColorMode, DaltonismType, DeviceViewport } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 
 interface HardwareSimulatorProps {
@@ -23,10 +23,18 @@ interface HardwareSimulatorProps {
   themeFamily?: ThemeFamily;
   colorMode?: ColorMode;
   daltonismType?: DaltonismType;
+  deviceViewport?: DeviceViewport;
+  ambientLux?: number;
+  ambientAutoEnabled?: boolean;
   onThemeChange: (theme: Theme) => void;
   onColorModeChange?: (mode: ColorMode) => void;
   onThemeFamilyChange?: (family: ThemeFamily) => void;
   onDaltonismChange?: (type: DaltonismType) => void;
+  onDeviceViewportChange?: (vp: DeviceViewport) => void;
+  onAmbientLuxChange?: (lux: number) => void;
+  onToggleAmbientAuto?: () => void;
+  onOpenVoiceAssistant?: () => void;
+  onOpenTangibleDial?: () => void;
   showBezel: boolean;
   onToggleBezel: () => void;
   isFaceDown: boolean;
@@ -42,10 +50,18 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
   themeFamily,
   colorMode = 'light',
   daltonismType = 'none',
+  deviceViewport = 'mobile',
+  ambientLux = 220,
+  ambientAutoEnabled = false,
   onThemeChange,
   onColorModeChange,
   onThemeFamilyChange,
   onDaltonismChange,
+  onDeviceViewportChange,
+  onAmbientLuxChange,
+  onToggleAmbientAuto,
+  onOpenVoiceAssistant,
+  onOpenTangibleDial,
   showBezel,
   onToggleBezel,
   isFaceDown,
@@ -678,6 +694,172 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        {/* Ordenador e Interacción: Reto 12 (Voz), Reto 5 (Dial TUI), Reto 15 (Escala + Luz) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '6px' }}>
+          <span style={{ fontSize: '9px', fontWeight: 800, color: '#8FA39A', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            Ordenador e Interacción
+          </span>
+
+          {/* Reto 12 & Reto 5 Quick Launchers */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                onOpenVoiceAssistant?.();
+              }}
+              style={{
+                padding: '6px 4px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(104, 176, 160, 0.16)',
+                color: '#FAF9F5',
+                border: '1px solid rgba(104, 176, 160, 0.35)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                fontSize: '9.5px',
+                fontWeight: 700,
+              }}
+              title="Reto 12: Acceso por Voz (Speech-to-Text + Text-to-Speech)"
+            >
+              <Mic size={11} color="#68B0A0" />
+              <span>Voz (R12)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                onOpenTangibleDial?.();
+              }}
+              style={{
+                padding: '6px 4px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(104, 176, 160, 0.16)',
+                color: '#FAF9F5',
+                border: '1px solid rgba(104, 176, 160, 0.35)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                fontSize: '9.5px',
+                fontWeight: 700,
+              }}
+              title="Reto 5: Interacción Tangible (Dial Físico E-Ink)"
+            >
+              <Radio size={11} color="#68B0A0" />
+              <span>Dial TUI (R5)</span>
+            </button>
+          </div>
+
+          {/* Reto 15: Multi-device Responsive Viewport */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
+            <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#8FA39A' }}>
+              Pantalla (R15)
+            </span>
+            <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#68B0A0' }}>
+              {deviceViewport === 'compact' ? '320×640' : deviceViewport === 'tablet' ? '760×600' : '402×874'}
+            </span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '3px' }}>
+            {[
+              { id: 'compact', label: 'Compacto' },
+              { id: 'mobile', label: 'Móvil' },
+              { id: 'tablet', label: 'Tablet' },
+            ].map((vp) => {
+              const active = deviceViewport === vp.id;
+              return (
+                <button
+                  key={vp.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    onDeviceViewportChange?.(vp.id as DeviceViewport);
+                  }}
+                  style={{
+                    padding: '4px 2px',
+                    borderRadius: '5px',
+                    backgroundColor: active ? '#68B0A0' : 'rgba(255,255,255,0.05)',
+                    color: active ? '#121816' : '#8FA39A',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '8.5px',
+                    fontWeight: 700,
+                  }}
+                >
+                  {vp.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Reto 15: Ambient Light Sensor (Lux) */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
+            <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#8FA39A' }}>
+              Sensor Luz ({ambientLux} lx)
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                onToggleAmbientAuto?.();
+              }}
+              style={{
+                padding: '2px 6px',
+                borderRadius: '4px',
+                backgroundColor: ambientAutoEnabled ? '#68B0A0' : 'rgba(255,255,255,0.08)',
+                color: ambientAutoEnabled ? '#121816' : '#8FA39A',
+                border: 'none',
+                fontSize: '8px',
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
+            >
+              {ambientAutoEnabled ? 'AUTO: ON' : 'AUTO: OFF'}
+            </button>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={1000}
+            step={5}
+            value={ambientLux}
+            onChange={(e) => onAmbientLuxChange?.(Number(e.target.value))}
+            aria-label="Simulador de sensor de luz ambiental en lux"
+            style={{ width: '100%', accentColor: '#68B0A0', cursor: 'pointer', height: '4px' }}
+          />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '3px' }}>
+            {[
+              { lx: 15, label: 'Noche (15)' },
+              { lx: 220, label: 'Sala (220)' },
+              { lx: 880, label: 'Sol (880)' },
+            ].map((p) => (
+              <button
+                key={p.lx}
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  onAmbientLuxChange?.(p.lx);
+                }}
+                style={{
+                  padding: '3px 2px',
+                  borderRadius: '4px',
+                  backgroundColor: Math.abs(ambientLux - p.lx) < 35 && ambientAutoEnabled ? 'rgba(104, 176, 160, 0.28)' : 'rgba(255,255,255,0.04)',
+                  color: '#D4DFDA',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '8px',
+                  fontWeight: 700,
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
         </div>
 
