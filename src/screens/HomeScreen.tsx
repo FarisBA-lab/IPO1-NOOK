@@ -36,6 +36,7 @@ interface HomeScreenProps {
   onNavigateHome?: () => void;
   audioFreeMode?: boolean;
   deviceViewport?: DeviceViewport;
+  phoneSynced?: boolean;
   onOpenCommandPalette?: () => void;
 }
 
@@ -51,9 +52,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigateHome,
   audioFreeMode = false,
   deviceViewport = 'mobile',
+  phoneSynced = false,
   onOpenCommandPalette,
 }) => {
   const supportsKeyboardCommands = deviceViewport === 'tablet' || deviceViewport === 'desktop';
+  const kbdStyle: React.CSSProperties = {
+    padding: '1px 5px',
+    borderRadius: '5px',
+    backgroundColor: 'var(--bg-main)',
+    border: '1px solid rgba(120, 120, 120, 0.24)',
+    color: 'var(--text-secondary)',
+    fontSize: '10px',
+    fontWeight: 700,
+    fontFamily: 'inherit',
+    lineHeight: 1.3,
+  };
   const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
   const [selectedToolInfo, setSelectedToolInfo] = useState<{ title: string; desc: string; icon: string } | null>(null);
   const [selectedNoteDetail, setSelectedNoteDetail] = useState<QuickNote | null>(null);
@@ -224,6 +237,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             >
               <Settings size={15} />
               <span>Ajustes</span>
+              {supportsKeyboardCommands && <kbd style={kbdStyle}>,</kbd>}
             </button>
           </div>
         </div>
@@ -312,8 +326,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <BookOpen size={22} strokeWidth={2.2} />
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                      {primaryEnv.name}
+                    <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>{primaryEnv.name}</span>
+                      {supportsKeyboardCommands && <kbd style={kbdStyle}>1</kbd>}
                     </h3>
                     <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '2px' }}>
                       {primaryEnv.trigger.toUpperCase()} · Inicio directo · {primaryEnv.defaultDuration} min
@@ -465,8 +480,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   >
                     <Laptop size={20} strokeWidth={2.2} />
                   </div>
-                  <h4 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2 }}>
-                    {secondaryEnv.name}
+                  <h4 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>{secondaryEnv.name}</span>
+                    {supportsKeyboardCommands && <kbd style={kbdStyle}>2</kbd>}
                   </h4>
                   <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '4px' }}>
                     QR · Previa · 50m
@@ -524,8 +540,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <Plus size={22} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Nuevo entorno
+                  <h4 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>Nuevo entorno</span>
+                    {supportsKeyboardCommands && <kbd style={kbdStyle}>+</kbd>}
                   </h4>
                   <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '4px', lineHeight: 1.3 }}>
                     Configura tools, QR o NFC
@@ -746,9 +763,26 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <QrCode size={19} />
           <span>
             {deviceViewport === 'desktop'
-              ? 'Sincronizar sesión con móvil (QR / NFC)'
+              ? phoneSynced
+                ? 'Iniciar sesión sincronizada con móvil'
+                : 'Iniciar sesión en ordenador'
               : 'Escanear QR o acercar NFC'}
           </span>
+          {supportsKeyboardCommands && (
+            <kbd
+              style={{
+                padding: '2px 6px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(255,255,255,0.16)',
+                color: 'var(--bg-main)',
+                fontSize: '10.5px',
+                fontWeight: 700,
+                fontFamily: 'inherit',
+              }}
+            >
+              Espacio
+            </kbd>
+          )}
         </button>
       </div>
 

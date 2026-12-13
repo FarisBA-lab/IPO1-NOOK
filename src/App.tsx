@@ -67,6 +67,7 @@ export const App: React.FC = () => {
   const [theme, setTheme] = useState<Theme>('light');
   const [daltonismType, setDaltonismType] = useState<DaltonismType>('none');
   const [deviceViewport, setDeviceViewport] = useState<DeviceViewport>('mobile');
+  const [phoneSynced, setPhoneSynced] = useState<boolean>(true);
   const [audioFreeMode, setAudioFreeMode] = useState<boolean>(false);
   const [visualAlert, setVisualAlert] = useState<VisualAlertState | null>(null);
   const [showCommandPalette, setShowCommandPalette] = useState<boolean>(false);
@@ -197,7 +198,7 @@ export const App: React.FC = () => {
     });
   };
 
-  // Reto 2: Atajos globales de teclado activos solo en Tablet y Ordenador (donde hay teclado)
+  // Reto 2: Atajos globales de teclado activos solo en Tablet y Ordenador (10 comandos reales)
   useEffect(() => {
     const supportsKeyboard = deviceViewport === 'tablet' || deviceViewport === 'desktop';
     const onKeyDown = (e: KeyboardEvent) => {
@@ -212,22 +213,83 @@ export const App: React.FC = () => {
 
       if (isTyping) return;
 
-      if (supportsKeyboard && e.key === '/') {
-        e.preventDefault();
-        setShowCommandPalette(true);
-      } else if (e.key === 'Escape') {
+      if (e.key === 'Escape') {
         if (visualAlert) {
           setVisualAlert(null);
         } else if (showCommandPalette) {
           setShowCommandPalette(false);
-        } else if (currentScreen === 'settings' || currentScreen === 'state-a') {
+        } else if (currentScreen === 'settings' || currentScreen === 'state-a' || currentScreen === 'new-env') {
           setCurrentScreen('home');
         }
+        return;
+      }
+
+      if (!supportsKeyboard || showCommandPalette) return;
+
+      const k = e.key.toLowerCase();
+      if (e.key === '/') {
+        e.preventDefault();
+        setShowCommandPalette(true);
+      } else if (k === '1') {
+        setActiveEnvironment(environments[0]);
+        setActiveSoundscape(environments[0].soundscape || 'rain');
+        setCurrentScreen('state-b');
+        showToast('Atajo [1]: Sesión iniciada en Biblioteca General');
+      } else if (k === '2') {
+        const env = environments[1] || environments[0];
+        setActiveEnvironment(env);
+        setActiveSoundscape(env.soundscape || 'whitenoise');
+        setCurrentScreen('state-b');
+        showToast(`Atajo [2]: Sesión iniciada en ${env.name}`);
+      } else if (k === '3') {
+        const env = environments[2] || environments[0];
+        setActiveEnvironment(env);
+        setActiveSoundscape(env.soundscape || 'forest');
+        setCurrentScreen('state-b');
+        showToast(`Atajo [3]: Sesión iniciada en ${env.name}`);
+      } else if (k === 'n') {
+        e.preventDefault();
+        setCurrentScreen('state-d');
+      } else if (k === 's') {
+        const next = audio8D.nextSoundscape();
+        setActiveSoundscape(next);
+        showToast(`Atajo [S]: ${audio8D.getSoundscapeName(next)}`);
+      } else if (k === 'm') {
+        setAudioFreeMode((prev) => {
+          const next = !prev;
+          if (!next) setVisualAlert(null);
+          showToast(next ? 'Atajo [M]: Modo Sin Sonido ON' : 'Atajo [M]: Modo Sin Sonido OFF');
+          return next;
+        });
+      } else if (k === 't') {
+        const nextMode = getThemeMode(theme) === 'dark' ? 'light' : 'dark';
+        setColorMode(nextMode);
+        setTheme(resolveTheme(themeFamily, nextMode));
+        showToast(`Atajo [T]: Modo ${nextMode === 'dark' ? 'Oscuro' : 'Claro'}`);
+      } else if (k === 'f' && deviceViewport === 'desktop') {
+        setPhoneSynced((prev) => {
+          const next = !prev;
+          if (!next) setIsFaceDown(false);
+          showToast(next ? 'Atajo [F]: Móvil sincronizado (Flip-to-Focus ON)' : 'Atajo [F]: Modo independiente en Ordenador');
+          return next;
+        });
+      } else if (e.key === ',') {
+        e.preventDefault();
+        setCurrentScreen('settings');
+      } else if (e.key === '+' && currentScreen === 'home') {
+        setEditingEnvironment(null);
+        setCurrentScreen('new-env');
+      } else if (e.key === ' ' && currentScreen === 'home') {
+        e.preventDefault();
+        setActiveEnvironment(environments[0]);
+        setActiveSoundscape(environments[0].soundscape || 'rain');
+        setCurrentScreen('state-b');
+        showToast('Atajo [Espacio]: Sesión iniciada');
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentScreen, showCommandPalette, visualAlert, deviceViewport]);
+  }, [currentScreen, showCommandPalette, visualAlert, deviceViewport, environments, theme, themeFamily]);
 
   // 8D Audio manager reacting to session states & Reto 7 Audio-Free Mode
   useEffect(() => {
@@ -354,6 +416,15 @@ export const App: React.FC = () => {
         daltonismType={daltonismType}
         theme={theme}
         deviceViewport={deviceViewport}
+        phoneSynced={phoneSynced}
+        onTogglePhoneSync={() => {
+          setPhoneSynced((prev) => {
+            const next = !prev;
+            if (!next) setIsFaceDown(false);
+            showToast(next ? 'Móvil sincronizado: Flip-to-Focus activo en tu teléfono' : 'Modo independiente en Ordenador');
+            return next;
+          });
+        }}
         audioFreeMode={audioFreeMode}
         visualAlert={visualAlert}
         onDismissVisualAlert={() => setVisualAlert(null)}
@@ -398,6 +469,7 @@ export const App: React.FC = () => {
             onNavigateHome={() => setCurrentScreen('home')}
             audioFreeMode={audioFreeMode}
             deviceViewport={deviceViewport}
+            phoneSynced={phoneSynced}
             onOpenCommandPalette={() => setShowCommandPalette(true)}
           />
         )}
@@ -491,6 +563,16 @@ export const App: React.FC = () => {
             soundscape={activeSoundscape}
             audioFreeMode={audioFreeMode}
             deviceViewport={deviceViewport}
+            phoneSynced={phoneSynced}
+            isPhoneFaceDown={isFaceDown}
+            onTogglePhoneSync={() => {
+              setPhoneSynced((prev) => {
+                const next = !prev;
+                if (!next) setIsFaceDown(false);
+                showToast(next ? 'Móvil sincronizado: Flip-to-Focus activo' : 'Modo independiente en Ordenador');
+                return next;
+              });
+            }}
             onTriggerVisualMilestone={triggerVisualMilestoneAlert}
             onOpenCommandPalette={() => setShowCommandPalette(true)}
             onExitSession={() => {
@@ -564,65 +646,65 @@ export const App: React.FC = () => {
             {
               id: 'start-biblio',
               label: 'Iniciar Biblioteca General (45 min)',
-              category: 'Sesión directa · Sin pasar por menús',
-              shortcut: 'Intro',
+              category: 'Entorno rápido',
+              shortcut: '1',
               icon: 'play',
               action: () => {
                 setActiveEnvironment(environments[0]);
                 setActiveSoundscape(environments[0].soundscape || 'rain');
                 setCurrentScreen('state-b');
-                showToast('Sesión iniciada desde paleta: Biblioteca General');
+                showToast('Sesión iniciada: Biblioteca General');
               },
             },
             {
               id: 'start-casa',
               label: 'Iniciar Escritorio Casa (50 min)',
-              category: 'Sesión directa · Sin pasar por menús',
-              shortcut: '50m',
+              category: 'Entorno rápido',
+              shortcut: '2',
               icon: 'play',
               action: () => {
                 const env = environments[1] || environments[0];
                 setActiveEnvironment(env);
                 setActiveSoundscape(env.soundscape || 'whitenoise');
                 setCurrentScreen('state-b');
-                showToast(`Sesión iniciada desde paleta: ${env.name}`);
+                showToast(`Sesión iniciada: ${env.name}`);
               },
             },
             {
               id: 'start-esiiab',
               label: 'Iniciar Sala de Estudio ESIIAB (45 min)',
-              category: 'Sesión directa · Sin pasar por menús',
-              shortcut: '45m',
+              category: 'Entorno rápido',
+              shortcut: '3',
               icon: 'play',
               action: () => {
                 const env = environments[2] || environments[0];
                 setActiveEnvironment(env);
                 setActiveSoundscape(env.soundscape || 'forest');
                 setCurrentScreen('state-b');
-                showToast(`Sesión iniciada desde paleta: ${env.name}`);
+                showToast(`Sesión iniciada: ${env.name}`);
               },
-            },
-            {
-              id: 'next-sound',
-              label: 'Cambiar paisaje de Audio 8D',
-              category: 'Control de ambiente',
-              shortcut: '8D',
-              icon: 'audio',
-              action: () => handleSimulateVolPlusDouble(),
             },
             {
               id: 'new-note',
               label: 'Escribir nota rápida de texto',
               category: 'Anotación sin penalización',
-              shortcut: 'nota:',
+              shortcut: 'N',
               icon: 'note',
               action: () => setCurrentScreen('state-d'),
+            },
+            {
+              id: 'next-sound',
+              label: 'Cambiar paisaje de Audio 8D',
+              category: 'Control de ambiente',
+              shortcut: 'S',
+              icon: 'audio',
+              action: () => handleSimulateVolPlusDouble(),
             },
             {
               id: 'toggle-audio-free',
               label: audioFreeMode ? 'Desactivar Modo Sin Sonido' : 'Activar Modo Sin Sonido (Reto 7)',
               category: 'Accesibilidad auditiva',
-              shortcut: 'R7',
+              shortcut: 'M',
               icon: 'audio',
               action: () => {
                 const next = !audioFreeMode;
@@ -635,7 +717,7 @@ export const App: React.FC = () => {
               id: 'toggle-theme',
               label: getThemeMode(theme) === 'dark' ? 'Cambiar a modo Claro' : 'Cambiar a modo Oscuro',
               category: 'Aspecto visual',
-              shortcut: 'Tema',
+              shortcut: 'T',
               icon: 'theme',
               action: () => {
                 const nextMode = getThemeMode(theme) === 'dark' ? 'light' : 'dark';
@@ -644,16 +726,31 @@ export const App: React.FC = () => {
               },
             },
             {
+              id: 'toggle-phone-sync',
+              label: phoneSynced ? 'Desvincular móvil (Solo ordenador)' : 'Sincronizar móvil (Flip-to-Focus)',
+              category: 'Continuidad móvil + PC',
+              shortcut: 'F',
+              icon: 'home',
+              action: () => {
+                setPhoneSynced((prev) => {
+                  const next = !prev;
+                  if (!next) setIsFaceDown(false);
+                  showToast(next ? 'Móvil sincronizado (Flip-to-Focus ON)' : 'Modo independiente en Ordenador');
+                  return next;
+                });
+              },
+            },
+            {
               id: 'open-settings',
               label: 'Abrir Ajustes',
               category: 'Navegación rápida',
-              shortcut: 'Config',
+              shortcut: ',',
               icon: 'settings',
               action: () => setCurrentScreen('settings'),
             },
             {
               id: 'go-home',
-              label: 'Volver a Inicio',
+              label: 'Volver a Inicio / Cerrar',
               category: 'Navegación rápida',
               shortcut: 'Esc',
               icon: 'home',

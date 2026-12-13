@@ -16,6 +16,8 @@ interface PhoneContainerProps {
   daltonismType?: DaltonismType;
   theme?: string;
   deviceViewport?: DeviceViewport;
+  phoneSynced?: boolean;
+  onTogglePhoneSync?: () => void;
   audioFreeMode?: boolean;
   visualAlert?: VisualAlertState | null;
   onDismissVisualAlert?: () => void;
@@ -36,6 +38,8 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
   daltonismType = 'none',
   theme,
   deviceViewport = 'mobile',
+  phoneSynced = false,
+  onTogglePhoneSync,
   audioFreeMode = false,
   visualAlert = null,
   onDismissVisualAlert,
@@ -109,11 +113,27 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--accent-primary)' }} />
-              <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>nook · Ventana de escritorio</span>
-              <span style={{ opacity: 0.7 }}>· Sincronizado con móvil (NFC/QR)</span>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>nook · Escritorio</span>
+              <button
+                type="button"
+                onClick={onTogglePhoneSync}
+                style={{
+                  padding: '3px 8px',
+                  borderRadius: '8px',
+                  border: '1px solid rgba(120, 120, 120, 0.2)',
+                  backgroundColor: phoneSynced ? 'var(--surface-secondary)' : 'transparent',
+                  color: phoneSynced ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                  fontSize: '10.5px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+                title="Alternar sincronización con el móvil para usar Flip-to-Focus (Tecla F)"
+              >
+                {phoneSynced ? 'Móvil sincronizado · Flip-to-Focus ON [F]' : 'Solo ordenador · Vincular móvil [F]'}
+              </button>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', opacity: 0.8 }}>
-              <span>Atajo: Ctrl+K</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', opacity: 0.85 }}>
+              <span>Ctrl+K Comandos</span>
               <span>09:41</span>
             </div>
           </div>
@@ -159,8 +179,31 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
           {children}
         </div>
 
-        {/* Home Indicator Bar (hidden on desktop window) */}
-        {deviceViewport !== 'desktop' && (
+        {/* Home Indicator Bar (mobile/tablet) or Unobtrusive Keyboard Shortcut Strip (desktop) */}
+        {deviceViewport === 'desktop' ? (
+          <div
+            style={{
+              height: '28px',
+              width: '100%',
+              padding: '0 18px',
+              borderTop: '1px solid rgba(120, 120, 120, 0.12)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: '10.5px',
+              color: 'var(--text-secondary)',
+              zIndex: 40,
+              flexShrink: 0,
+            }}
+          >
+            <span>
+              <strong>1–3</strong> Entornos · <strong>N</strong> Nota · <strong>S</strong> Sonido 8D · <strong>M</strong> Sin sonido · <strong>T</strong> Tema · <strong>F</strong> Sync móvil · <strong>,</strong> Ajustes
+            </span>
+            <span>
+              <strong>Ctrl+K</strong> Todos los comandos · <strong>Esc</strong> Volver
+            </span>
+          </div>
+        ) : (
           <div
             style={{
               height: '30px',
