@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NookIsotype, FlipToFocusIllustration } from '../assets/vectors';
 import { ModalPortal } from '../components/ModalPortal';
-import { Volume2, VolumeX, Mic, AlertTriangle, X, LogOut, Check, Sparkles } from 'lucide-react';
+import { Volume2, VolumeX, Mic, AlertTriangle, X, LogOut, Check, Eye } from 'lucide-react';
 import type { Environment, Soundscape, HandednessMode } from '../types';
 import { audio8D } from '../utils/audio8d';
 import { triggerHaptic } from '../utils/haptics';
@@ -210,15 +210,16 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
           </div>
         )}
 
-        {/* Reto 7: Banner de Accesibilidad Auditiva (Sin Sonido) */}
+        {/* Reto 7: Barra de Accesibilidad Auditiva (Sin Sonido) */}
         {audioFreeMode && (
           <div
             style={{
               width: '100%',
-              backgroundColor: visualAlertPulse ? 'var(--accent-primary)' : 'var(--surface-secondary)',
+              backgroundColor: visualAlertPulse ? 'var(--accent-primary)' : 'var(--surface-card)',
               color: visualAlertPulse ? 'var(--bg-main)' : 'var(--text-primary)',
               borderRadius: '14px',
-              border: '1.5px solid var(--accent-primary)',
+              border: 'var(--card-border)',
+              boxShadow: 'var(--shadow-ambient)',
               padding: '8px 12px',
               display: 'flex',
               alignItems: 'center',
@@ -233,8 +234,8 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
               <VolumeX size={15} style={{ flexShrink: 0, color: visualAlertPulse ? 'var(--bg-main)' : 'var(--accent-primary)' }} />
               <div style={{ fontSize: '11px', lineHeight: 1.25 }}>
                 <strong>Modo Sin Sonido activo</strong>
-                <div style={{ fontSize: '10px', opacity: 0.85 }}>
-                  Avisos de 50 % y fin por destello visual + texto
+                <div style={{ fontSize: '10px', opacity: 0.8 }}>
+                  Avisos de 50 % y fin por destello visual y texto
                 </div>
               </div>
             </div>
@@ -256,7 +257,7 @@ export const StateBActiveScreen: React.FC<StateBActiveScreenProps> = ({
                 gap: '4px',
               }}
             >
-              <Sparkles size={11} />
+              <Eye size={11} />
               <span>Probar aviso</span>
             </button>
           </div>

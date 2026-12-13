@@ -577,7 +577,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     backgroundColor: 'var(--surface-card)',
                     borderRadius: '18px',
                     boxShadow: 'var(--shadow-ambient)',
-                    border: audioFreeMode ? '1.5px solid var(--accent-primary)' : 'var(--card-border)',
+                    border: 'var(--card-border)',
                     padding: '12px 14px',
                     display: 'flex',
                     flexDirection: 'column',
@@ -692,22 +692,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   </button>
                   </div>
 
-                  {/* Reto 7: Transcripción automática visible en Modo Sin Sonido */}
+                  {/* Reto 7: Transcripción limpia integrada por tipografía (sin caja de color ni borde lateral) */}
                   {audioFreeMode && (
-                    <div
+                    <p
                       style={{
-                        backgroundColor: 'var(--surface-secondary)',
-                        borderRadius: '10px',
-                        padding: '7px 10px',
-                        fontSize: '11.5px',
-                        lineHeight: 1.35,
-                        color: 'var(--text-primary)',
-                        borderLeft: '3px solid var(--accent-primary)',
+                        margin: 0,
+                        paddingTop: '8px',
+                        borderTop: '1px solid rgba(120, 120, 120, 0.12)',
+                        fontSize: '12px',
+                        lineHeight: 1.45,
+                        color: 'var(--text-secondary)',
                       }}
                     >
-                      <span style={{ fontWeight: 800, color: 'var(--accent-primary)' }}>Transcripción: </span>
-                      <span>«{note.transcript || note.text || note.title}»</span>
-                    </div>
+                      «{note.transcript || note.text || note.title}»
+                    </p>
                   )}
                 </div>
               ))
