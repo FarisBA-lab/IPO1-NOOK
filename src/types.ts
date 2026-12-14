@@ -1,6 +1,4 @@
 export type Screen =
-  | 'login'
-  | 'register'
   | 'home'
   | 'settings'
   | 'new-env'
@@ -8,7 +6,6 @@ export type Screen =
   | 'nfc'
   | 'state-a'
   | 'state-b'
-  | 'state-c'
   | 'state-d';
 
 export type Theme =
@@ -26,9 +23,9 @@ export type Theme =
 export type ThemeFamily = 'nook' | 'glass' | 'wood' | 'mist' | 'sepia';
 export type ColorMode = 'light' | 'dark' | 'system';
 export type DaltonismType = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia' | 'achromatopsia';
-export type DeviceViewport = 'compact' | 'mobile' | 'tablet' | 'desktop';
 
 export type Soundscape = 'rain' | 'whitenoise' | 'forest' | 'cafe';
+export type TriggerType = 'none' | 'qr' | 'nfc' | 'both';
 
 export interface QuickNote {
   id: string;
@@ -45,7 +42,9 @@ export interface Environment {
   id: string;
   name: string;
   icon: string;
-  trigger: 'nfc' | 'qr';
+  trigger: TriggerType;
+  hasQr?: boolean;
+  hasNfc?: boolean;
   triggerAction: 'instant' | 'preview';
   defaultDuration: number; // in minutes
   flipToFocus: boolean;
@@ -53,4 +52,20 @@ export interface Environment {
   audio8D: boolean;
   soundscape: Soundscape;
   quickNotes: boolean;
+}
+
+export function getEnvTriggers(env: Pick<Environment, 'trigger' | 'hasQr' | 'hasNfc'>): {
+  hasQr: boolean;
+  hasNfc: boolean;
+} {
+  const hasQr = typeof env.hasQr === 'boolean' ? env.hasQr : env.trigger === 'qr' || env.trigger === 'both';
+  const hasNfc = typeof env.hasNfc === 'boolean' ? env.hasNfc : env.trigger === 'nfc' || env.trigger === 'both';
+  return { hasQr, hasNfc };
+}
+
+export function deriveTriggerType(hasQr: boolean, hasNfc: boolean): TriggerType {
+  if (hasQr && hasNfc) return 'both';
+  if (hasQr) return 'qr';
+  if (hasNfc) return 'nfc';
+  return 'none';
 }

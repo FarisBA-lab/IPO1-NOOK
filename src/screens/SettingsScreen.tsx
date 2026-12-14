@@ -4,7 +4,6 @@ import { NookIsotype } from '../assets/vectors';
 import {
   ArrowLeft,
   ChevronRight,
-  LogOut,
   User,
   GraduationCap,
   ShieldCheck,
@@ -22,9 +21,9 @@ import {
   Laptop,
   CheckCircle2,
   VolumeX,
-  Command,
+  Link2,
 } from 'lucide-react';
-import type { Theme, ThemeFamily, ColorMode, DaltonismType, DeviceViewport } from '../types';
+import type { Theme, ThemeFamily, ColorMode, DaltonismType } from '../types';
 import { Toggle } from '../components/Toggle';
 import { triggerHaptic } from '../utils/haptics';
 import { ThemeStoreModal } from '../components/ThemeStoreModal';
@@ -36,15 +35,14 @@ interface SettingsScreenProps {
   colorMode?: ColorMode;
   daltonismType?: DaltonismType;
   audioFreeMode?: boolean;
-  deviceViewport?: DeviceViewport;
+  isDeviceLinked?: boolean;
+  onOpenDeviceLink?: () => void;
   onThemeChange: (theme: Theme) => void;
   onColorModeChange?: (mode: ColorMode) => void;
   onThemeFamilyChange?: (family: ThemeFamily) => void;
   onDaltonismChange?: (type: DaltonismType) => void;
   onAudioFreeModeChange?: (enabled: boolean) => void;
-  onOpenCommandPalette?: () => void;
   onBack: () => void;
-  onLogout: () => void;
 }
 
 const THEME_FAMILIES: {
@@ -109,15 +107,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   colorMode = 'light',
   daltonismType = 'none',
   audioFreeMode = false,
-  deviceViewport = 'mobile',
+  isDeviceLinked = false,
+  onOpenDeviceLink,
   onThemeChange,
   onColorModeChange,
   onThemeFamilyChange,
   onDaltonismChange,
   onAudioFreeModeChange,
-  onOpenCommandPalette,
   onBack,
-  onLogout,
 }) => {
   const [colorBlindLabels, setColorBlindLabels] = useState(true);
   const [hapticIntensity, setHapticIntensity] = useState<'suave' | 'media' | 'fuerte'>('media');
@@ -881,9 +878,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <div style={{ marginBottom: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-              {deviceViewport === 'tablet' || deviceViewport === 'desktop'
-                ? 'Accesibilidad auditiva y comandos'
-                : 'Accesibilidad auditiva'}
+              Accesibilidad y vinculación
             </p>
           </div>
 
@@ -918,46 +913,43 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               />
             </div>
 
-            {(deviceViewport === 'tablet' || deviceViewport === 'desktop') && (
-              <>
-                <div style={{ height: '1px', backgroundColor: 'rgba(120, 120, 120, 0.1)' }} />
+            <div style={{ height: '1px', backgroundColor: 'rgba(120, 120, 120, 0.1)' }} />
 
-                {/* Reto 2: Estilos de Interacción (Paleta de comandos Ctrl+K solo en Tablet / Ordenador) */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
-                    <Command size={18} color="var(--accent-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
-                    <div>
-                      <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                        Comandos rápidos · Ctrl+K
-                      </h4>
-                      <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
-                        Lanza sesiones o guarda notas desde el teclado sin navegar por menús
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light');
-                      onOpenCommandPalette?.();
-                    }}
-                    style={{
-                      padding: '6px 10px',
-                      borderRadius: '10px',
-                      border: 'none',
-                      backgroundColor: 'var(--surface-secondary)',
-                      color: 'var(--accent-primary)',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      flexShrink: 0,
-                    }}
-                  >
-                    Abrir
-                  </button>
+            {/* Vinculación Móvil ↔ Ordenador */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
+                <Link2 size={18} color="var(--accent-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
+                <div>
+                  <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    Vincular móvil y ordenador
+                  </h4>
+                  <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
+                    {isDeviceLinked
+                      ? 'Conectado en tiempo real: entornos, notas y Flip-to-Focus sincronizados'
+                      : 'Conecta el móvil con tu PC usando un código único de 6 dígitos'}
+                  </p>
                 </div>
-              </>
-            )}
+              </div>
+              {onOpenDeviceLink && (
+                <button
+                  type="button"
+                  onClick={onOpenDeviceLink}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    backgroundColor: isDeviceLinked ? 'var(--surface-secondary)' : 'var(--accent-primary)',
+                    color: isDeviceLinked ? 'var(--accent-primary)' : 'var(--bg-main)',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }}
+                >
+                  {isDeviceLinked ? 'Gestionar' : 'Vincular'}
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1083,35 +1075,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <ChevronRight size={16} color="var(--text-secondary)" />
           </div>
         </div>
-      </div>
-
-      {/* Logout button */}
-      <div style={{ paddingTop: '8px' }}>
-        <button
-          type="button"
-          onClick={() => {
-            triggerHaptic('warning');
-            onLogout();
-          }}
-          style={{
-            width: '100%',
-            height: '50px',
-            backgroundColor: 'rgba(201, 74, 74, 0.1)',
-            color: 'var(--error-destructive)',
-            borderRadius: 'var(--radius-card)',
-            border: 'none',
-            fontSize: '14px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-          }}
-        >
-          <LogOut size={16} />
-          <span>Cerrar sesión</span>
-        </button>
       </div>
 
       {/* ===================== MODALS ===================== */}
@@ -1704,7 +1667,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 </>
               ) : (
                 <>
-                  Al mantener presionado el botón físico de bajar volumen, <strong>se inicia una grabación de nota de voz</strong>. Al soltarlo, se guarda en el dispositivo sin penalizar tu tiempo de estudio.
+                  Al mantener presionado el botón físico de bajar volumen, <strong>se inicia una grabación de nota de voz</strong>. Al soltarlo, se guarda en el dispositivo mientras continúa tu sesión.
                 </>
               )}
             </p>

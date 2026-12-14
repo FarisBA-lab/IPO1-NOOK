@@ -19,6 +19,7 @@ import {
   Pause,
   Check,
   QrCode,
+  Radio,
   X,
   Volume2,
   Smartphone,
@@ -26,9 +27,9 @@ import {
   Copy,
   Info,
   VolumeX,
-  Command,
+  Link2,
 } from 'lucide-react';
-import type { Environment, QuickNote, DeviceViewport } from '../types';
+import { getEnvTriggers, type Environment, type QuickNote } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 
 interface HomeScreenProps {
@@ -36,15 +37,15 @@ interface HomeScreenProps {
   quickNotes: QuickNote[];
   onOpenEnvironment: (env: Environment) => void;
   onEditEnvironment: (env: Environment) => void;
+  onOpenEnvTrigger?: (env: Environment, mode: 'qr' | 'nfc') => void;
   onNewEnvironment: () => void;
   onNavigateSettings: () => void;
   onScanPhysicalTag: () => void;
   onDeleteNote: (id: string) => void;
   onNavigateHome?: () => void;
   audioFreeMode?: boolean;
-  deviceViewport?: DeviceViewport;
-  phoneSynced?: boolean;
-  onOpenCommandPalette?: () => void;
+  isDeviceLinked?: boolean;
+  onOpenDeviceLink?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -52,28 +53,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   quickNotes,
   onOpenEnvironment,
   onEditEnvironment,
+  onOpenEnvTrigger,
   onNewEnvironment,
   onNavigateSettings,
   onScanPhysicalTag,
   onDeleteNote,
   onNavigateHome,
   audioFreeMode = false,
-  deviceViewport = 'mobile',
-  phoneSynced = false,
-  onOpenCommandPalette,
+  isDeviceLinked = false,
+  onOpenDeviceLink,
 }) => {
-  const supportsKeyboardCommands = deviceViewport === 'tablet' || deviceViewport === 'desktop';
-  const kbdStyle: React.CSSProperties = {
-    padding: '1px 5px',
-    borderRadius: '5px',
-    backgroundColor: 'var(--bg-main)',
-    border: '1px solid rgba(120, 120, 120, 0.24)',
-    color: 'var(--text-secondary)',
-    fontSize: '10px',
-    fontWeight: 700,
-    fontFamily: 'inherit',
-    lineHeight: 1.3,
-  };
   const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
   const [selectedToolInfo, setSelectedToolInfo] = useState<{ title: string; desc: string; icon: string } | null>(null);
   const [selectedNoteDetail, setSelectedNoteDetail] = useState<QuickNote | null>(null);
@@ -209,32 +198,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <span>Sin sonido</span>
               </span>
             )}
-            {supportsKeyboardCommands && onOpenCommandPalette && (
+            {onOpenDeviceLink && (
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic('light');
-                  onOpenCommandPalette();
+                  onOpenDeviceLink();
                 }}
-                title="Paleta de comandos rápidos (Ctrl + K)"
-                aria-label="Abrir paleta de comandos rápidos"
+                title="Vincular móvil y ordenador con código único"
                 style={{
-                  padding: '7px 10px',
-                  backgroundColor: 'var(--surface-card)',
-                  border: 'var(--card-border)',
-                  borderRadius: '16px',
+                  padding: '7px 11px',
+                  backgroundColor: isDeviceLinked ? 'var(--accent-primary)' : 'var(--surface-card)',
+                  border: isDeviceLinked ? 'none' : 'var(--card-border)',
+                  borderRadius: '18px',
                   boxShadow: 'var(--shadow-ambient)',
-                  color: 'var(--text-secondary)',
-                  fontSize: '11.5px',
+                  color: isDeviceLinked ? 'var(--bg-main)' : 'var(--text-primary)',
+                  fontSize: '12px',
                   fontWeight: 700,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '4px',
+                  gap: '5px',
                 }}
               >
-                <Command size={13} color="var(--accent-primary)" />
-                <span>Ctrl+K</span>
+                <Link2 size={13} />
+                <span>{isDeviceLinked ? 'Vinculado' : 'Vincular'}</span>
               </button>
             )}
             <button
@@ -260,7 +248,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             >
               <Settings size={15} />
               <span>Ajustes</span>
-              {supportsKeyboardCommands && <kbd style={kbdStyle}>,</kbd>}
             </button>
           </div>
         </div>
@@ -304,21 +291,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               >
                 <Plus size={13} strokeWidth={2.6} />
                 <span>Nuevo</span>
-                {supportsKeyboardCommands && (
-                  <kbd
-                    style={{
-                      padding: '0 4px',
-                      borderRadius: '4px',
-                      backgroundColor: 'rgba(255,255,255,0.2)',
-                      color: 'var(--bg-main)',
-                      fontSize: '9.5px',
-                      fontWeight: 700,
-                      fontFamily: 'inherit',
-                    }}
-                  >
-                    +
-                  </kbd>
-                )}
               </button>
             </div>
             <button
@@ -391,40 +363,104 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     {renderEnvIcon(primaryEnv.icon, 22)}
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>{primaryEnv.name}</span>
-                      {supportsKeyboardCommands && <kbd style={kbdStyle}>1</kbd>}
+                    <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      {primaryEnv.name}
                     </h3>
                     <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '2px' }}>
-                      {primaryEnv.trigger.toUpperCase()} · {primaryEnv.triggerAction === 'instant' ? 'Inicio directo' : 'Previa'} · {primaryEnv.defaultDuration} min
+                      {(() => {
+                        const t = getEnvTriggers(primaryEnv);
+                        const label =
+                          t.hasQr && t.hasNfc ? 'QR + NFC' : t.hasQr ? 'QR' : t.hasNfc ? 'NFC' : 'Solo app';
+                        return label === 'Solo app'
+                          ? `Solo app · ${primaryEnv.defaultDuration} min`
+                          : `${label} · ${primaryEnv.triggerAction === 'instant' ? 'Inicio directo' : 'Previa'} · ${primaryEnv.defaultDuration} min`;
+                      })()}
                     </p>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    triggerHaptic('light');
-                    onEditEnvironment(primaryEnv);
-                  }}
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: '50%',
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  aria-label="Editar entorno"
-                  title="Editar entorno"
-                >
-                  <MoreHorizontal size={20} />
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  {getEnvTriggers(primaryEnv).hasQr && onOpenEnvTrigger && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerHaptic('light');
+                        onOpenEnvTrigger(primaryEnv, 'qr');
+                      }}
+                      style={{
+                        height: 30,
+                        padding: '0 8px',
+                        borderRadius: '10px',
+                        backgroundColor: 'var(--surface-secondary)',
+                        border: 'none',
+                        color: 'var(--accent-primary)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        fontSize: '11px',
+                        fontWeight: 800,
+                      }}
+                      title="Ver código QR único"
+                    >
+                      <QrCode size={13} />
+                      <span>QR</span>
+                    </button>
+                  )}
+                  {getEnvTriggers(primaryEnv).hasNfc && onOpenEnvTrigger && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerHaptic('light');
+                        onOpenEnvTrigger(primaryEnv, 'nfc');
+                      }}
+                      style={{
+                        height: 30,
+                        padding: '0 8px',
+                        borderRadius: '10px',
+                        backgroundColor: 'var(--surface-secondary)',
+                        border: 'none',
+                        color: 'var(--accent-primary)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        fontSize: '11px',
+                        fontWeight: 800,
+                      }}
+                      title="Grabar etiqueta NFC"
+                    >
+                      <Radio size={13} />
+                      <span>NFC</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      triggerHaptic('light');
+                      onEditEnvironment(primaryEnv);
+                    }}
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: '50%',
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      color: 'var(--text-secondary)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    aria-label="Editar entorno"
+                    title="Editar entorno"
+                  >
+                    <MoreHorizontal size={20} />
+                  </button>
+                </div>
               </div>
 
               {/* Tool chips (Interactive Modals) */}
@@ -486,7 +522,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     triggerHaptic('light');
                     setSelectedToolInfo({
                       title: 'Notas Rápidas (Voz y Teclado)',
-                      desc: 'Permitido levantar el dispositivo sin penalización: mantén pulsado Vol − para dictar notas de voz o levanta el móvil y accede a la pausa segura con teclado sin que se reinicie tu sesión de estudio.',
+                      desc: 'Dicta una nota de voz o escríbela en cualquier momento de tu sesión sin perder el temporizador.',
                       icon: 'notes',
                     });
                   }}
@@ -516,7 +552,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   width: '100%',
                 }}
               >
-                {squareEnvs.map((env, idx) => (
+                {squareEnvs.map((env) => (
                   <div
                     key={env.id}
                     className="home-square-card"
@@ -556,30 +592,88 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         >
                           {renderEnvIcon(env.icon, 20)}
                         </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            triggerHaptic('light');
-                            onEditEnvironment(env);
-                          }}
-                          style={{
-                            width: 26,
-                            height: 26,
-                            borderRadius: '50%',
-                            backgroundColor: 'transparent',
-                            border: 'none',
-                            color: 'var(--text-secondary)',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}
-                          aria-label={`Editar ${env.name}`}
-                          title="Editar entorno"
-                        >
-                          <MoreHorizontal size={16} />
-                        </button>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '3px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                          {getEnvTriggers(env).hasQr && onOpenEnvTrigger && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                triggerHaptic('light');
+                                onOpenEnvTrigger(env, 'qr');
+                              }}
+                              style={{
+                                height: 24,
+                                padding: '0 6px',
+                                borderRadius: '8px',
+                                backgroundColor: 'var(--surface-secondary)',
+                                border: 'none',
+                                color: 'var(--accent-primary)',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                fontSize: '10px',
+                                fontWeight: 800,
+                              }}
+                              title={`Ver QR de ${env.name}`}
+                            >
+                              <QrCode size={11} />
+                              <span>QR</span>
+                            </button>
+                          )}
+                          {getEnvTriggers(env).hasNfc && onOpenEnvTrigger && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                triggerHaptic('light');
+                                onOpenEnvTrigger(env, 'nfc');
+                              }}
+                              style={{
+                                height: 24,
+                                padding: '0 6px',
+                                borderRadius: '8px',
+                                backgroundColor: 'var(--surface-secondary)',
+                                border: 'none',
+                                color: 'var(--accent-primary)',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                fontSize: '10px',
+                                fontWeight: 800,
+                              }}
+                              title={`Grabar NFC de ${env.name}`}
+                            >
+                              <Radio size={11} />
+                              <span>NFC</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              triggerHaptic('light');
+                              onEditEnvironment(env);
+                            }}
+                            style={{
+                              width: 26,
+                              height: 26,
+                              borderRadius: '50%',
+                              backgroundColor: 'transparent',
+                              border: 'none',
+                              color: 'var(--text-secondary)',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                            aria-label={`Editar ${env.name}`}
+                            title="Editar entorno"
+                          >
+                            <MoreHorizontal size={16} />
+                          </button>
+                        </div>
                       </div>
                       <h4
                         style={{
@@ -587,17 +681,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                           fontWeight: 700,
                           color: 'var(--text-primary)',
                           lineHeight: 1.2,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                          flexWrap: 'wrap',
                         }}
                       >
-                        <span>{env.name}</span>
-                        {supportsKeyboardCommands && idx < 2 && <kbd style={kbdStyle}>{idx + 2}</kbd>}
+                        {env.name}
                       </h4>
                       <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                        {env.trigger.toUpperCase()} · {env.triggerAction === 'instant' ? 'Directo' : 'Previa'} · {env.defaultDuration}m
+                        {(() => {
+                          const t = getEnvTriggers(env);
+                          const label =
+                            t.hasQr && t.hasNfc ? 'QR + NFC' : t.hasQr ? 'QR' : t.hasNfc ? 'NFC' : 'Solo app';
+                          return label === 'Solo app'
+                            ? `Solo app · ${env.defaultDuration}m`
+                            : `${label} · ${env.triggerAction === 'instant' ? 'Directo' : 'Previa'} · ${env.defaultDuration}m`;
+                        })()}
                       </p>
                     </div>
                     <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
@@ -873,28 +969,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           }}
         >
           <QrCode size={19} />
-          <span>
-            {deviceViewport === 'desktop'
-              ? phoneSynced
-                ? 'Iniciar sesión sincronizada con móvil'
-                : 'Iniciar sesión en ordenador'
-              : 'Escanear QR o acercar NFC'}
-          </span>
-          {supportsKeyboardCommands && (
-            <kbd
-              style={{
-                padding: '2px 6px',
-                borderRadius: '6px',
-                backgroundColor: 'rgba(255,255,255,0.16)',
-                color: 'var(--bg-main)',
-                fontSize: '10.5px',
-                fontWeight: 700,
-                fontFamily: 'inherit',
-              }}
-            >
-              Espacio
-            </kbd>
-          )}
+          <span>Escanear QR o acercar NFC</span>
         </button>
       </div>
 

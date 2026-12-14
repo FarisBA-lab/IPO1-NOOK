@@ -1,40 +1,125 @@
 import React, { useState } from 'react';
-import { ModalPortal } from '../components/ModalPortal';
 import { NookIsotype, NfcWavesIllustration } from '../assets/vectors';
-import { ArrowLeft, CheckCircle2, Radio, X } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle, Copy, Check, Radio, QrCode } from 'lucide-react';
+import { getEnvTriggers, type Environment } from '../types';
+import { encodeEnvironmentQrPayload } from '../utils/qrPayload';
 import { triggerHaptic } from '../utils/haptics';
 
 interface NfcScreenProps {
   onBack: () => void;
   onNavigateHome?: () => void;
+  onSwitchToQr?: () => void;
+  environment: Environment;
+  onUpdateAction?: (action: 'instant' | 'preview') => void;
 }
 
-export const NfcScreen: React.FC<NfcScreenProps> = ({ onBack, onNavigateHome }) => {
-  const [selectedAction, setSelectedAction] = useState<'instant' | 'preview'>('instant');
-  const isLinked = true;
-  const [showWritingModal, setShowWritingModal] = useState(false);
-  const [writeSuccess, setWriteSuccess] = useState(false);
+interface NdefReadingEvent extends Event {
+  message: {
+    records: Array<{ data?: DataView }>;
+  };
+}
 
-  const handleSimulateWrite = () => {
+interface NdefReaderLike {
+  write: (data: { records: Array<{ recordType: string; data: string }> }) => Promise<void>;
+  scan: () => Promise<void>;
+  addEventListener: (type: 'reading', listener: (ev: NdefReadingEvent) => void) => void;
+}
+
+export const NfcScreen: React.FC<NfcScreenProps> = ({
+  onBack,
+  onNavigateHome,
+  onSwitchToQr,
+  environment,
+  onUpdateAction,
+}) => {
+  const { hasQr } = getEnvTriggers(environment);
+  const [selectedAction, setSelectedAction] = useState<'instant' | 'preview'>(environment.triggerAction || 'instant');
+  const [status, setStatus] = useState<'idle' | 'writing' | 'verifying' | 'success' | 'error'>('idle');
+  const [message, setMessage] = useState<string>('Toca abajo y acerca tu pegatina NFC a la parte trasera del móvil.');
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const webNfcSupported = typeof window !== 'undefined' && 'NDEFReader' in window;
+  const payload = encodeEnvironmentQrPayload({
+    id: environment.id,
+    name: environment.name,
+    defaultDuration: environment.defaultDuration,
+    soundscape: environment.soundscape,
+    triggerAction: selectedAction,
+    trigger: environment.trigger,
+    icon: environment.icon,
+  });
+
+  const handleRealNfcWrite = async () => {
     triggerHaptic('medium');
-    setShowWritingModal(true);
-    setWriteSuccess(false);
+    if (!webNfcSupported) {
+      setStatus('error');
+      setMessage(
+        'La escritura directa Web NFC solo funciona en Android Chrome sobre HTTPS. En iPhone o PC puedes copiar el enlace único de abajo y grabarlo con NFC Tools, o usar un Código QR.'
+      );
+      return;
+    }
 
-    setTimeout(() => {
+    try {
+      setStatus('writing');
+      setMessage('Acerca la parte trasera del teléfono a la etiqueta NFC...');
+      const NdefCtor = (window as unknown as { NDEFReader: new () => NdefReaderLike }).NDEFReader;
+      const writer = new NdefCtor();
+      const recordType = payload.startsWith('http') ? 'url' : 'text';
+      await writer.write({
+        records: [{ recordType, data: payload }],
+      });
       triggerHaptic('success');
-      setWriteSuccess(true);
-      setTimeout(() => {
-        setShowWritingModal(false);
-        setWriteSuccess(false);
-      }, 2000);
-    }, 1800);
+      setStatus('success');
+      setMessage(`Etiqueta NFC grabada correctamente para «${environment.name}». Ya puedes acercar el móvil para abrirla.`);
+    } catch {
+      setStatus('error');
+      setMessage('No se pudo grabar la etiqueta NFC. Comprueba que el NFC esté activado y la etiqueta no esté bloqueada.');
+    }
+  };
+
+  const handleVerifyNfc = async () => {
+    if (!webNfcSupported) return;
+    triggerHaptic('light');
+    try {
+      setStatus('verifying');
+      setMessage('Acerca la etiqueta recién grabada para comprobar que responde...');
+      const NdefCtor = (window as unknown as { NDEFReader: new () => NdefReaderLike }).NDEFReader;
+      const reader = new NdefCtor();
+      await reader.scan();
+      reader.addEventListener('reading', (event) => {
+        const decoder = new TextDecoder();
+        for (const rec of event.message.records) {
+          if (rec.data) {
+            const raw = decoder.decode(rec.data);
+            if (raw.includes(environment.id) || raw.includes(encodeURIComponent(environment.name))) {
+              triggerHaptic('success');
+              setStatus('success');
+              setMessage(`Lectura verificada: la pegatina apunta exactamente a «${environment.name}».`);
+              return;
+            }
+          }
+        }
+        setStatus('success');
+        setMessage('Etiqueta leída correctamente.');
+      });
+    } catch {
+      setStatus('error');
+      setMessage('No se pudo iniciar la verificación NFC.');
+    }
+  };
+
+  const handleCopyPayload = () => {
+    triggerHaptic('light');
+    navigator.clipboard?.writeText(payload).catch(() => {});
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2200);
   };
 
   return (
     <div
       style={{
         flex: 1,
-        padding: '16px 24px 24px 24px',
+        padding: '16px 20px 24px 20px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -44,15 +129,7 @@ export const NfcScreen: React.FC<NfcScreenProps> = ({ onBack, onNavigateHome }) 
       className="animate-fade-in"
     >
       <div>
-        {/* Header */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '16px',
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <button
             type="button"
             onClick={() => {
@@ -73,12 +150,11 @@ export const NfcScreen: React.FC<NfcScreenProps> = ({ onBack, onNavigateHome }) 
               boxShadow: 'var(--shadow-ambient)',
             }}
             aria-label="Volver"
-            title="Volver"
           >
             <ArrowLeft size={18} />
           </button>
           <h1 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            Etiqueta NFC
+            Etiqueta NFC única
           </h1>
           <button
             type="button"
@@ -87,155 +163,216 @@ export const NfcScreen: React.FC<NfcScreenProps> = ({ onBack, onNavigateHome }) 
               if (onNavigateHome) onNavigateHome();
               else onBack();
             }}
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-            }}
-            title="Volver a Inicio"
+            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center' }}
             aria-label="Volver a Inicio"
           >
             <NookIsotype />
           </button>
         </div>
 
-        {/* Top NFC Guidance Card (Clickable to write) */}
+        {/* Dual QR + NFC Switcher when space supports both */}
+        {hasQr && onSwitchToQr && (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '6px',
+              backgroundColor: 'var(--surface-card)',
+              padding: '4px',
+              borderRadius: '14px',
+              border: 'var(--card-border)',
+              marginBottom: '14px',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                onSwitchToQr();
+              }}
+              style={{
+                height: '34px',
+                borderRadius: '10px',
+                border: 'none',
+                backgroundColor: 'transparent',
+                color: 'var(--text-secondary)',
+                fontSize: '12px',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                cursor: 'pointer',
+              }}
+            >
+              <QrCode size={14} />
+              <span>Código QR</span>
+            </button>
+            <button
+              type="button"
+              style={{
+                height: '34px',
+                borderRadius: '10px',
+                border: 'none',
+                backgroundColor: 'var(--accent-primary)',
+                color: 'var(--bg-main)',
+                fontSize: '12px',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                cursor: 'default',
+              }}
+            >
+              <Radio size={14} />
+              <span>Etiqueta NFC</span>
+            </button>
+          </div>
+        )}
+
+        {/* Main NFC Card */}
         <div
-          onClick={handleSimulateWrite}
           style={{
             backgroundColor: 'var(--surface-card)',
             borderRadius: 'var(--radius-card)',
             boxShadow: 'var(--shadow-ambient)',
             border: 'var(--card-border)',
-            padding: '20px 16px',
+            padding: '20px 18px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            marginBottom: '20px',
-            cursor: 'pointer',
+            textAlign: 'center',
+            gap: '10px',
+            marginBottom: '16px',
           }}
-          title="Toca para simular escritura NFC"
         >
           <NfcWavesIllustration />
-          <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', marginTop: '12px' }}>
-            Enlazar pegatina física
+
+          <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+            {environment.name}
           </h3>
 
-          <div style={{ width: '100%', marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {/* Step 1 */}
-            <div
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <span style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
+              {environment.defaultDuration} min
+            </span>
+            <span
               style={{
-                padding: '10px 14px',
-                borderRadius: '12px',
+                fontSize: '10.5px',
+                fontWeight: 700,
+                color: 'var(--accent-primary)',
                 backgroundColor: 'var(--surface-secondary)',
-                fontSize: '12px',
-                color: 'var(--text-primary)',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
+                padding: '2px 8px',
+                borderRadius: '8px',
+                fontFamily: 'monospace',
               }}
             >
-              <span
-                style={{
-                  width: 18,
-                  height: 18,
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--accent-primary)',
-                  color: 'var(--bg-main)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '10px',
-                  fontWeight: 800,
-                  flexShrink: 0,
-                }}
-              >
-                1
-              </span>
-              <span>Adhiere la etiqueta NFC en tu escritorio</span>
-            </div>
-
-            {/* Step 2 */}
-            <div
-              style={{
-                padding: '10px 14px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--surface-secondary)',
-                fontSize: '12px',
-                color: 'var(--text-primary)',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <span
-                style={{
-                  width: 18,
-                  height: 18,
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--accent-primary)',
-                  color: 'var(--bg-main)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '10px',
-                  fontWeight: 800,
-                  flexShrink: 0,
-                }}
-              >
-                2
-              </span>
-              <span>Acerca la parte superior trasera de tu móvil</span>
-            </div>
+              ID: {environment.id.slice(-8)}
+            </span>
           </div>
 
-          <div
-            style={{
-              marginTop: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              color: 'var(--accent-primary)',
-              fontSize: '12px',
-              fontWeight: 700,
-            }}
-          >
-            <CheckCircle2 size={16} />
-            <span>{isLinked ? 'Etiqueta NFC vinculada correctamente' : 'Esperando etiqueta...'}</span>
+          <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.45 }}>
+            {message}
+          </p>
+
+          {status === 'success' && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-primary)', fontSize: '12px', fontWeight: 700 }}>
+              <CheckCircle2 size={16} />
+              <span>Etiqueta lista para usar</span>
+            </div>
+          )}
+
+          {status === 'error' && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--alert-warning)', fontSize: '12px', fontWeight: 700 }}>
+              <AlertCircle size={16} />
+              <span>Alternativa: copia el enlace único o usa QR</span>
+            </div>
+          )}
+
+          {/* Copy unique NDEF URL for iPhone / NFC Tools */}
+          <div style={{ display: 'flex', gap: '8px', width: '100%', marginTop: '6px' }}>
+            <button
+              type="button"
+              onClick={handleCopyPayload}
+              style={{
+                flex: 1,
+                height: '38px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--surface-secondary)',
+                color: 'var(--accent-primary)',
+                border: 'none',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+              }}
+            >
+              {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+              <span>{copiedLink ? 'Enlace NFC copiado' : 'Copiar enlace NFC único'}</span>
+            </button>
+
+            {webNfcSupported && status === 'success' && (
+              <button
+                type="button"
+                onClick={handleVerifyNfc}
+                style={{
+                  height: '38px',
+                  padding: '0 12px',
+                  borderRadius: '12px',
+                  backgroundColor: 'var(--surface-secondary)',
+                  color: 'var(--accent-primary)',
+                  border: 'none',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <Radio size={14} />
+                <span>Probar</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Action on Tap */}
+        {/* Action on NFC Tap */}
         <div>
           <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '10px' }}>
             Acción al acercar el móvil
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {/* Option 1: Instant Start */}
-            <div
-              onClick={() => {
-                triggerHaptic('light');
-                setSelectedAction('instant');
-              }}
-              style={{
-                backgroundColor: 'var(--surface-card)',
-                borderRadius: 'var(--radius-card)',
-                boxShadow: 'var(--shadow-ambient)',
-                border: selectedAction === 'instant' ? '2px solid var(--accent-primary)' : 'var(--card-border)',
-                padding: '14px 16px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                cursor: 'pointer',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {(
+              [
+                { id: 'instant', title: 'Iniciar sesión al instante', desc: 'Arranca la cuenta atrás nada más tocar la pegatina' },
+                { id: 'preview', title: 'Abrir vista previa', desc: 'Permite revisar duración y sonido antes de empezar' },
+              ] as const
+            ).map((opt) => (
+              <div
+                key={opt.id}
+                onClick={() => {
+                  triggerHaptic('light');
+                  setSelectedAction(opt.id);
+                  onUpdateAction?.(opt.id);
+                }}
+                style={{
+                  backgroundColor: 'var(--surface-card)',
+                  borderRadius: 'var(--radius-card)',
+                  boxShadow: 'var(--shadow-ambient)',
+                  border: selectedAction === opt.id ? '2px solid var(--accent-primary)' : 'var(--card-border)',
+                  padding: '13px 16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  cursor: 'pointer',
+                }}
+              >
                 <div
                   style={{
                     width: 20,
@@ -245,110 +382,30 @@ export const NfcScreen: React.FC<NfcScreenProps> = ({ onBack, onNavigateHome }) 
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    flexShrink: 0,
                   }}
                 >
-                  {selectedAction === 'instant' && (
+                  {selectedAction === opt.id && (
                     <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'var(--accent-primary)' }} />
                   )}
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Iniciar sesión al instante
-                  </h4>
-                  <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                    Sin mirar pantallas ni configurar temporizadores
-                  </p>
+                  <h4 style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-primary)' }}>{opt.title}</h4>
+                  <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>{opt.desc}</p>
                 </div>
               </div>
-              {selectedAction === 'instant' && (
-                <span
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--surface-secondary)',
-                    color: 'var(--accent-primary)',
-                    fontSize: '10px',
-                    fontWeight: 800,
-                  }}
-                >
-                  Elegido
-                </span>
-              )}
-            </div>
-
-            {/* Option 2: Open Preview */}
-            <div
-              onClick={() => {
-                triggerHaptic('light');
-                setSelectedAction('preview');
-              }}
-              style={{
-                backgroundColor: 'var(--surface-card)',
-                borderRadius: 'var(--radius-card)',
-                boxShadow: 'var(--shadow-ambient)',
-                border: selectedAction === 'preview' ? '2px solid var(--accent-primary)' : 'var(--card-border)',
-                padding: '14px 16px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                cursor: 'pointer',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div
-                  style={{
-                    width: 20,
-                    height: 20,
-                    borderRadius: '50%',
-                    border: '2px solid var(--accent-primary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {selectedAction === 'preview' && (
-                    <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'var(--accent-primary)' }} />
-                  )}
-                </div>
-                <div>
-                  <h4 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Abrir solo la vista previa
-                  </h4>
-                  <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                    Para ajustar tiempo antes de concentrarte
-                  </p>
-                </div>
-              </div>
-              {selectedAction === 'preview' && (
-                <span
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--surface-secondary)',
-                    color: 'var(--accent-primary)',
-                    fontSize: '10px',
-                    fontWeight: 800,
-                  }}
-                >
-                  Elegido
-                </span>
-              )}
-            </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Save Button */}
-      <div style={{ paddingTop: '16px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '16px' }}>
         <button
           type="button"
-          onClick={() => {
-            triggerHaptic('success');
-            onBack();
-          }}
+          onClick={handleRealNfcWrite}
           style={{
             width: '100%',
-            height: '56px',
+            height: '52px',
             backgroundColor: 'var(--accent-primary)',
             color: 'var(--bg-main)',
             borderRadius: 'var(--radius-card)',
@@ -359,78 +416,35 @@ export const NfcScreen: React.FC<NfcScreenProps> = ({ onBack, onNavigateHome }) 
             boxShadow: 'var(--shadow-ambient)',
           }}
         >
-          Guardar vinculación NFC
+          {status === 'writing'
+            ? 'Acerca la etiqueta NFC...'
+            : status === 'verifying'
+            ? 'Esperando lectura...'
+            : 'Grabar etiqueta NFC ahora'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic('light');
+            if (onNavigateHome) onNavigateHome();
+            else onBack();
+          }}
+          style={{
+            width: '100%',
+            height: '42px',
+            backgroundColor: 'transparent',
+            color: 'var(--text-secondary)',
+            borderRadius: '14px',
+            border: 'none',
+            fontSize: '13px',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          Volver a Inicio
         </button>
       </div>
-
-      {/* NFC Write Simulator Modal */}
-      {showWritingModal && (
-        <ModalPortal>
-        <div
-          className="modal-backdrop-full"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'center',
-          }}
-          onClick={() => setShowWritingModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '100%',
-              backgroundColor: 'var(--surface-card)',
-              borderTopLeftRadius: '28px',
-              borderTopRightRadius: '28px',
-              padding: '24px',
-              boxShadow: 'var(--shadow-elevated)',
-              border: 'var(--card-border)',
-              textAlign: 'center',
-            }}
-            className="animate-fade-in"
-          >
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
-              <button
-                type="button"
-                onClick={() => setShowWritingModal(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <Radio size={48} color="var(--accent-primary)" style={{ margin: '0 auto 12px auto' }} />
-
-            <h3 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>
-              {writeSuccess ? '¡Pegatina NFC Enlazada!' : 'Escribiendo en Pegatina NFC...'}
-            </h3>
-
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
-              {writeSuccess
-                ? 'Registro NDEF grabado con identificador nook://env/biblioteca. Ya puedes apoyar el teléfono para concentrarte.'
-                : 'Mantén el teléfono pegado a la etiqueta adhesiva NFC...'}
-            </p>
-
-            <div
-              style={{
-                padding: '10px 16px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--surface-secondary)',
-                color: 'var(--accent-primary)',
-                fontSize: '12px',
-                fontWeight: 700,
-                display: 'inline-block',
-              }}
-            >
-              Payload: nook://env/biblioteca-general
-            </div>
-          </div>
-        </div>
-        </ModalPortal>
-      )}
     </div>
   );
 };

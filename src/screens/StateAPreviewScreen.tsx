@@ -392,10 +392,10 @@ export const StateAPreviewScreen: React.FC<StateAPreviewScreenProps> = ({
                     fontFamily: 'inherit',
                   }}
                 >
-                  <option value="rain">Lluvia suave ▾</option>
-                  <option value="whitenoise">Ruido blanco ▾</option>
-                  <option value="forest">Bosque binaural ▾</option>
-                  <option value="cafe">Cafetería ▾</option>
+                  <option value="rain">Lluvia suave</option>
+                  <option value="whitenoise">Ruido blanco</option>
+                  <option value="forest">Bosque binaural</option>
+                  <option value="cafe">Cafetería</option>
                 </select>
               </div>
               <Toggle checked={audio8D} onChange={setAudio8D} />
