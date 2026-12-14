@@ -684,6 +684,12 @@ body {
   display: none;
 }
 
+@media (max-width: 460px) {
+  .hide-label-mobile {
+    display: none;
+  }
+}
+
 @media (min-width: 720px) {
   .desktop-only-btn {
     display: inline-flex;

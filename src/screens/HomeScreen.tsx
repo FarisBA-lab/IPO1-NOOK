@@ -179,14 +179,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             title="Inicio nook (Clic para volver a la pantalla principal)"
             aria-label="Inicio nook"
           >
-            <NookLogo height={32} />
+            <NookLogo height={28} />
           </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
             {audioFreeMode && (
               <span
+                title="Modo Sin Sonido activo"
+                aria-label="Modo Sin Sonido activo"
                 style={{
-                  padding: '5px 9px',
+                  padding: '6px 8px',
                   borderRadius: '14px',
                   backgroundColor: 'var(--surface-secondary)',
                   color: 'var(--accent-primary)',
@@ -195,10 +197,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: '4px',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <VolumeX size={12} />
-                <span>Sin sonido</span>
+                <VolumeX size={13} />
+                <span className="hide-label-mobile">Sin sonido</span>
               </span>
             )}
             {onOpenCommandPalette && (
@@ -222,6 +225,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   cursor: 'pointer',
                   alignItems: 'center',
                   gap: '5px',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 <Command size={13} color="var(--accent-primary)" />
@@ -237,7 +241,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 }}
                 title="Vincular móvil y ordenador con código único"
                 style={{
-                  padding: '7px 11px',
+                  padding: '7px 10px',
                   backgroundColor: isDeviceLinked ? 'var(--accent-primary)' : 'var(--surface-card)',
                   border: isDeviceLinked ? 'none' : 'var(--card-border)',
                   borderRadius: '18px',
@@ -249,6 +253,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: '5px',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 <Link2 size={13} />
@@ -262,18 +267,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 onNavigateSettings();
               }}
               style={{
-                padding: '8px 14px',
+                padding: '7px 12px',
                 backgroundColor: 'var(--surface-card)',
                 border: 'var(--card-border)',
-                borderRadius: '20px',
+                borderRadius: '18px',
                 boxShadow: 'var(--shadow-ambient)',
                 color: 'var(--text-primary)',
-                fontSize: '13px',
+                fontSize: '12.5px',
                 fontWeight: 700,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
+                gap: '5px',
+                whiteSpace: 'nowrap',
               }}
             >
               <Settings size={15} />

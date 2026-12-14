@@ -602,7 +602,7 @@ export const App: React.FC = () => {
         <div
           style={{
             position: 'absolute',
-            top: 'calc(env(safe-area-inset-top, 0px) + 12px)',
+            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 84px)',
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 10000,
