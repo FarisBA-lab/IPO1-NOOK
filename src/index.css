@@ -680,7 +680,15 @@ body {
   flex-direction: column;
 }
 
+.desktop-only-btn {
+  display: none;
+}
+
 @media (min-width: 720px) {
+  .desktop-only-btn {
+    display: inline-flex;
+  }
+
   .home-screen-shell {
     max-width: 960px;
     margin-left: auto;

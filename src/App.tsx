@@ -13,6 +13,7 @@ import {
 import { MobileShell, type VisualAlertState } from './components/MobileShell';
 import { QrScannerModal } from './components/QrScannerModal';
 import { DeviceLinkModal } from './components/DeviceLinkModal';
+import { CommandPaletteModal, type CommandItem } from './components/CommandPaletteModal';
 import { HomeScreen } from './screens/HomeScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { NewEnvironmentScreen } from './screens/NewEnvironmentScreen';
@@ -213,6 +214,7 @@ export const App: React.FC = () => {
   const [visualAlert, setVisualAlert] = useState<VisualAlertState | null>(null);
   const [showQrScanner, setShowQrScanner] = useState<boolean>(false);
   const [showDeviceLink, setShowDeviceLink] = useState<boolean>(false);
+  const [showCommandPalette, setShowCommandPalette] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(bootState.bootToast);
   const [triggerEnv, setTriggerEnv] = useState<Environment | null>(null);
 
@@ -413,12 +415,159 @@ export const App: React.FC = () => {
     triggerHaptic('light');
   };
 
-  const handleNextSoundscape = () => {
+  const handleNextSoundscape = useCallback(() => {
     const next = audio8D.nextSoundscape();
     setActiveSoundscape(next);
     triggerHaptic('light');
     showToast(`Sonido 8D: ${audio8D.getSoundscapeName(next)}`);
-  };
+  }, [showToast]);
+
+  // Global keyboard shortcuts & Ctrl+K Command Palette (for PC / external keyboard)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowCommandPalette((prev) => !prev);
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (showCommandPalette) setShowCommandPalette(false);
+        else if (showDeviceLink) setShowDeviceLink(false);
+        else if (showQrScanner) setShowQrScanner(false);
+        return;
+      }
+
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || showCommandPalette || showDeviceLink || showQrScanner) {
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === 'm') {
+        setAudioFreeMode((prev) => {
+          const next = !prev;
+          if (!next) setVisualAlert(null);
+          showToast(next ? 'Modo Sin Sonido activado' : 'Modo Sin Sonido desactivado');
+          return next;
+        });
+      } else if (key === 's' && currentScreen === 'state-b') {
+        handleNextSoundscape();
+      } else if (key === 'n') {
+        setCurrentScreen('state-d');
+      } else if (key === 'e') {
+        setEditingEnvironment(null);
+        setCurrentScreen('new-env');
+      } else if (key === 'l') {
+        setShowDeviceLink(true);
+      } else if (key === 'h') {
+        setIsFaceDown(false);
+        setCurrentScreen('home');
+      } else if (key === '1' || key === '2' || key === '3') {
+        const idx = parseInt(key, 10) - 1;
+        const env = environments[idx];
+        if (env && currentScreen === 'home') {
+          setActiveEnvironment(env);
+          setActiveSoundscape(env.soundscape || 'rain');
+          setSessionDurationMin(env.defaultDuration || 45);
+          setCurrentScreen('state-b');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [currentScreen, environments, handleNextSoundscape, showCommandPalette, showDeviceLink, showQrScanner, showToast]);
+
+  const commands: CommandItem[] = [
+    ...environments.slice(0, 3).map((env, idx) => ({
+      id: `start-${env.id}`,
+      label: `Iniciar sesión: ${env.name} (${env.defaultDuration} min)`,
+      category: 'Sesión',
+      shortcut: `${idx + 1}`,
+      icon: 'play' as const,
+      action: () => {
+        setActiveEnvironment(env);
+        setActiveSoundscape(env.soundscape || 'rain');
+        setSessionDurationMin(env.defaultDuration || 45);
+        setCurrentScreen('state-b');
+      },
+    })),
+    {
+      id: 'new-env',
+      label: 'Crear nueva instancia (QR / NFC)',
+      category: 'Entornos',
+      shortcut: 'E',
+      icon: 'play',
+      action: () => {
+        setEditingEnvironment(null);
+        setCurrentScreen('new-env');
+      },
+    },
+    {
+      id: 'quick-note',
+      label: 'Abrir nota rápida',
+      category: 'Notas',
+      shortcut: 'N',
+      icon: 'note',
+      action: () => setCurrentScreen('state-d'),
+    },
+    {
+      id: 'toggle-audio-free',
+      label: audioFreeMode ? 'Desactivar Modo Sin Sonido' : 'Activar Modo Sin Sonido',
+      category: 'Accesibilidad',
+      shortcut: 'M',
+      icon: 'audio',
+      action: () => {
+        const next = !audioFreeMode;
+        setAudioFreeMode(next);
+        if (!next) setVisualAlert(null);
+        showToast(next ? 'Modo Sin Sonido activado' : 'Modo Sin Sonido desactivado');
+      },
+    },
+    {
+      id: 'device-link',
+      label: isDeviceLinked ? 'Gestionar móvil vinculado' : 'Vincular móvil con código de 6 dígitos',
+      category: 'Dispositivos',
+      shortcut: 'L',
+      icon: 'settings',
+      action: () => setShowDeviceLink(true),
+    },
+    {
+      id: 'next-sound',
+      label: 'Cambiar paisaje sonoro 8D',
+      category: 'Audio',
+      shortcut: 'S',
+      icon: 'audio',
+      action: handleNextSoundscape,
+    },
+    {
+      id: 'toggle-theme',
+      label: getThemeMode(theme) === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro',
+      category: 'Apariencia',
+      shortcut: 'T',
+      icon: 'theme',
+      action: () => handleColorModeChange(getThemeMode(theme) === 'dark' ? 'light' : 'dark'),
+    },
+    {
+      id: 'open-settings',
+      label: 'Abrir Ajustes y Test de Ishihara',
+      category: 'Navegación',
+      shortcut: ',',
+      icon: 'settings',
+      action: () => setCurrentScreen('settings'),
+    },
+    {
+      id: 'go-home',
+      label: 'Ir a Inicio',
+      category: 'Navegación',
+      shortcut: 'H',
+      icon: 'home',
+      action: () => {
+        setIsFaceDown(false);
+        setCurrentScreen('home');
+      },
+    },
+  ];
 
   const handleSaveRealVoiceNote = (spokenText: string) => {
     const clean = spokenText.trim();
@@ -514,6 +663,7 @@ export const App: React.FC = () => {
           audioFreeMode={audioFreeMode}
           isDeviceLinked={deviceLink.isConnected}
           onOpenDeviceLink={() => setShowDeviceLink(true)}
+          onOpenCommandPalette={() => setShowCommandPalette(true)}
         />
       )}
 
@@ -707,6 +857,26 @@ export const App: React.FC = () => {
         onDisconnect={() => {
           deviceLink.disconnect();
           showToast('Dispositivos desvinculados');
+        }}
+      />
+
+      {/* Keyboard Command Palette (Ctrl+K on Desktop/Tablet) */}
+      <CommandPaletteModal
+        isOpen={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+        commands={commands}
+        isDark={getThemeMode(theme) === 'dark'}
+        onQuickCreateNote={(text) => {
+          const newNote: QuickNote = {
+            id: `note-${Date.now()}`,
+            type: 'text',
+            text,
+            transcript: text,
+            environment: activeEnvironment.name,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          };
+          setQuickNotes((prev) => [newNote, ...prev]);
+          showToast('Nota rápida guardada');
         }}
       />
     </MobileShell>

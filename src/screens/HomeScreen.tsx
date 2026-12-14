@@ -28,6 +28,7 @@ import {
   Info,
   VolumeX,
   Link2,
+  Command,
 } from 'lucide-react';
 import { getEnvTriggers, type Environment, type QuickNote } from '../types';
 import { triggerHaptic } from '../utils/haptics';
@@ -46,6 +47,7 @@ interface HomeScreenProps {
   audioFreeMode?: boolean;
   isDeviceLinked?: boolean;
   onOpenDeviceLink?: () => void;
+  onOpenCommandPalette?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -62,6 +64,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   audioFreeMode = false,
   isDeviceLinked = false,
   onOpenDeviceLink,
+  onOpenCommandPalette,
 }) => {
   const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
   const [selectedToolInfo, setSelectedToolInfo] = useState<{ title: string; desc: string; icon: string } | null>(null);
@@ -197,6 +200,33 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <VolumeX size={12} />
                 <span>Sin sonido</span>
               </span>
+            )}
+            {onOpenCommandPalette && (
+              <button
+                type="button"
+                className="desktop-only-btn"
+                onClick={() => {
+                  triggerHaptic('light');
+                  onOpenCommandPalette();
+                }}
+                title="Abrir paleta de comandos (Ctrl+K)"
+                style={{
+                  padding: '7px 10px',
+                  backgroundColor: 'var(--surface-card)',
+                  border: 'var(--card-border)',
+                  borderRadius: '18px',
+                  boxShadow: 'var(--shadow-ambient)',
+                  color: 'var(--text-secondary)',
+                  fontSize: '11.5px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <Command size={13} color="var(--accent-primary)" />
+                <span>Ctrl+K</span>
+              </button>
             )}
             {onOpenDeviceLink && (
               <button
