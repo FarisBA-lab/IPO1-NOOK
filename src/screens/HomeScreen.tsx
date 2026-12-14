@@ -216,7 +216,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   triggerHaptic('light');
                   onOpenCommandPalette();
                 }}
-                title="Paleta de comandos rápidos (Ctrl + K · Reto 2)"
+                title="Paleta de comandos rápidos (Ctrl + K)"
                 aria-label="Abrir paleta de comandos rápidos"
                 style={{
                   padding: '7px 10px',

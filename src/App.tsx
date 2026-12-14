@@ -702,7 +702,7 @@ export const App: React.FC = () => {
             },
             {
               id: 'toggle-audio-free',
-              label: audioFreeMode ? 'Desactivar Modo Sin Sonido' : 'Activar Modo Sin Sonido (Reto 7)',
+              label: audioFreeMode ? 'Desactivar Modo Sin Sonido' : 'Activar Modo Sin Sonido',
               category: 'Accesibilidad auditiva',
               shortcut: 'M',
               icon: 'audio',

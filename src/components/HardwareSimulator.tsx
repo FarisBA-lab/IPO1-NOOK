@@ -652,7 +652,7 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '6px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '9px', fontWeight: 800, color: '#8FA39A', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Daltonismo (Reto 1)
+              Daltonismo
             </span>
             <span style={{ fontSize: '9px', fontWeight: 700, color: '#68B0A0' }}>
               {daltonismType === 'none' ? 'Default' : daltonismType}
@@ -705,7 +705,7 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
           {/* Reto 15: Multi-device Responsive Viewport */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#8FA39A' }}>
-              Dispositivo (Reto 15)
+              Dispositivo
             </span>
             <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#68B0A0' }}>
               {deviceViewport === 'compact'
@@ -771,11 +771,11 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
               fontSize: '9.5px',
               fontWeight: 700,
             }}
-            title="Reto 7: Modo Sin Sonido (Transcripciones + destello visual)"
+            title="Modo Sin Sonido (Transcripciones + destello visual)"
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <VolumeX size={12} />
-              <span>Sin Sonido (Reto 7)</span>
+              <span>Sin Sonido</span>
             </div>
             <span>{audioFreeMode ? 'ON' : 'OFF'}</span>
           </button>
@@ -832,11 +832,11 @@ export const HardwareSimulator: React.FC<HardwareSimulatorProps> = ({
               fontSize: '9px',
               fontWeight: 700,
             }}
-            title="Reto 2: Paleta de comandos rápidos por teclado (Tablet / Ordenador)"
+            title="Paleta de comandos rápidos por teclado (Tablet / Ordenador)"
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <Command size={12} color="#68B0A0" />
-              <span>Comandos (Reto 2)</span>
+              <span>Comandos</span>
             </div>
             <span style={{ fontSize: '8px', color: '#68B0A0' }}>
               {deviceViewport === 'desktop' || deviceViewport === 'tablet' ? 'Ctrl+K' : 'Abrir en PC'}

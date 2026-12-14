@@ -647,7 +647,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <div style={{ marginBottom: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Inclusión cromática y daltonismo (Reto 1)
+              Inclusión cromática y daltonismo
             </p>
             <span
               style={{
@@ -881,20 +881,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <div style={{ marginBottom: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Accesibilidad auditiva y comandos
+              {deviceViewport === 'tablet' || deviceViewport === 'desktop'
+                ? 'Accesibilidad auditiva y comandos'
+                : 'Accesibilidad auditiva'}
             </p>
-            <span
-              style={{
-                fontSize: '10.5px',
-                fontWeight: 700,
-                color: 'var(--accent-primary)',
-                backgroundColor: 'var(--surface-secondary)',
-                padding: '2px 8px',
-                borderRadius: '8px',
-              }}
-            >
-              Retos 7 y 2
-            </span>
           </div>
 
           <div
@@ -915,7 +905,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 <VolumeX size={18} color="var(--accent-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
                 <div>
                   <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Modo Sin Sonido (Reto 7)
+                    Modo Sin Sonido
                   </h4>
                   <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
                     Muestra transcripción en notas de voz y sustituye alertas sonoras por destello visual completo
@@ -938,7 +928,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     <Command size={18} color="var(--accent-primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
                     <div>
                       <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                        Comandos rápidos · Ctrl+K (Reto 2)
+                        Comandos rápidos · Ctrl+K
                       </h4>
                       <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
                         Lanza sesiones o guarda notas desde el teclado sin navegar por menús
